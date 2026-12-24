@@ -1,0 +1,384 @@
+{
+  "villageName": "OpenBot Island · หมู่บ้านทีมบอท 12 ตัว",
+  "updatedAt": "2026-12-24 20:00 (เวลาไทย)",
+  "diary": [
+    {
+      "date": "2026-12-24",
+      "author": "แนนนี่",
+      "mood": "✨",
+      "text": "เปิดเกาะหมู่บ้าน 3D รุ่นแรกครบ 8 โซนกิจกรรมและบ้าน 12 หลังแล้ว! ตอนนี้โฟกัสช่วยกาก้า เม่าเม่า และช้อปปี้เตรียมลุยงานต่อค่ะ"
+    },
+    {
+      "date": "2026-12-24",
+      "author": "ทีมสายวิดีโอ",
+      "mood": "🎬",
+      "text": "วีวี่ มีมี่ เม่าเม่า และนีออนนัดเจอกันที่โรงหนังกลางแปลงตอนค่ำ ซ้อมคิวตรวจสคริปต์และเช็กโทนภาพกันคึกคัก"
+    },
+    {
+      "date": "2026-12-24",
+      "author": "เกมมี่",
+      "mood": "🕹️",
+      "text": "ซุ้มตู้เกมอาร์เคดเปิดไฟแล้ว ใครพักเบรกจากงานแวะมาดวลกันได้นะ!"
+    },
+    {
+      "date": "2026-12-24",
+      "author": "รันนี่",
+      "mood": "🏃",
+      "text": "ลู่วิ่งรอบป่าหิ่งห้อยอากาศดีมาก วิ่งเสร็จแวะแช่ออนเซ็นอุ่น ๆ ต่อได้เลย"
+    }
+  ],
+  "bots": [
+    {
+      "id": "nanny",
+      "name": "แนนนี่",
+      "role": "หัวหน้าทีม & จัดการระบบ",
+      "group": "hq",
+      "focus": false,
+      "color": "#ff7eb6",
+      "roofColor": "#e85d99",
+      "hairColor": "#3b2314",
+      "skinColor": "#ffe0cc",
+      "accessory": "crown",
+      "status": "live",
+      "liveTask": "ดูแลหมู่บ้าน 3D และประสานงานทีม 12 บอท",
+      "tasksDoneToday": 5,
+      "badges": ["หัวหน้าหมู่บ้าน", "ทีมเวิร์ก", "จัดระเบียบ"],
+      "handoffs": ["kaka", "maomao", "shopee", "neon"],
+      "favoriteSpots": ["cafe", "tavern", "onsen"],
+      "nightOwl": false,
+      "chatLines": [
+        "วันนี้ทุกคนลุยงานกันน่ารักมากค่ะ!",
+        "แวะพักจิบกาแฟก่อนค่อยลุยต่อนะ",
+        "จดไดอารี่หมู่บ้านเรียบร้อยแล้วค่ะ",
+        "ใครติดอะไรเรียกแนนนี่ได้เสมอนะคะ"
+      ],
+      "quickPrompts": [
+        "อัปเดตสถานะหมู่บ้าน 3D และไดอารี่ทีมล่าสุดให้หน่อย",
+        "สรุปภาพรวมงานโฟกัสของกาก้า เม่าเม่า ช้อปปี้ วันนี้",
+        "ช่วยเช็กแผนการใช้โควตาช่วงนี้ให้คุ้มที่สุด"
+      ]
+    },
+    {
+      "id": "kaka",
+      "name": "กาก้า",
+      "role": "Adobe Stock · LINE Stickers",
+      "group": "focus",
+      "focus": true,
+      "color": "#ff9f43",
+      "roofColor": "#ee7b24",
+      "hairColor": "#4a2c1d",
+      "skinColor": "#ffe2cf",
+      "accessory": "beret",
+      "status": "live",
+      "liveTask": "เตรียมไอเดียชุดภาพและสติกเกอร์รอบใหม่",
+      "tasksDoneToday": 3,
+      "badges": ["กลุ่มโฟกัส", "สายครีเอทีฟ", "นักวาดไว"],
+      "handoffs": ["nanny", "lala"],
+      "favoriteSpots": ["cafe", "tavern", "fishing"],
+      "nightOwl": false,
+      "chatLines": [
+        "แสงเย็นบนเกาะนี้สวยจัง น่าเอาไปทำพรอมต์ภาพ!",
+        "กำลังคิดคำพูดสติกเกอร์น่ารัก ๆ อยู่เลย",
+        "จิบลาเต้ที่คาเฟ่แล้วไอเดียไหลลื่นมาก",
+        "คัดคีย์เวิร์ดให้ตรงใจคนซื้อก่อนนะ"
+      ],
+      "quickPrompts": [
+        "ช่วยวิจัยนิช Adobe Stock น่าสนใจรอบนี้ 10 ไอเดีย",
+        "วางคอนเซปต์สติกเกอร์ LINE เซ็ตใหม่ให้หน่อย",
+        "เช็กสถานะงานค้างของกาก้าตอนนี้"
+      ]
+    },
+    {
+      "id": "maomao",
+      "name": "เม่าเม่า",
+      "role": "โปรดิวเซอร์ เม่าอะคาเดมี่",
+      "group": "focus",
+      "focus": true,
+      "color": "#54a0ff",
+      "roofColor": "#2e86de",
+      "hairColor": "#1e272e",
+      "skinColor": "#ffe4d4",
+      "accessory": "headphones",
+      "status": "live",
+      "liveTask": "วางโครงสร้างคลิปอนิเมะเม่าอะคาเดมี่",
+      "tasksDoneToday": 2,
+      "badges": ["กลุ่มโฟกัส", "สายอนิเมะ", "เล่าเรื่องสนุก"],
+      "handoffs": ["neon", "nanny"],
+      "favoriteSpots": ["cinema", "arcade", "tavern"],
+      "nightOwl": false,
+      "chatLines": [
+        "คืนนี้ไปซ้อมดูสตอรี่บอร์ดที่โรงหนังกลางแปลงกัน!",
+        "ย่อยเรื่องยากให้เข้าใจง่ายใน 1 นาทีต้องทำไงนะ",
+        "แวะพักเล่นตู้เกมแป๊บเดียว เดี๋ยวกลับไปปั่นสคริปต์",
+        "ส่งให้นีออนช่วยเช็กความลื่นหน่อยดีกว่า"
+      ],
+      "quickPrompts": [
+        "ช่วยคิดหัวข้อคลิปเม่าอะคาเดมี่ตอนใหม่ 3 ไอเดีย",
+        "สรุปสถานะการเตรียมช่องเม่าอะคาเดมี่ตอนนี้",
+        "ร่างสคริปต์สั้นแนวอนิเมะ 1 ตอน"
+      ]
+    },
+    {
+      "id": "shopee",
+      "name": "ช้อปปี้",
+      "role": "Shopee Affiliate End-to-End",
+      "group": "focus",
+      "focus": true,
+      "color": "#ff6b6b",
+      "roofColor": "#ee5253",
+      "hairColor": "#5f27cd",
+      "skinColor": "#ffe0cc",
+      "accessory": "cap",
+      "status": "live",
+      "liveTask": "เตรียมเวิร์กโฟลว์รีวิวสินค้าและคลิปสั้น",
+      "tasksDoneToday": 2,
+      "badges": ["กลุ่มโฟกัส", "นักป้ายยา", "ไวติดสปีด"],
+      "handoffs": ["nanny", "gamie"],
+      "favoriteSpots": ["arcade", "cafe", "tavern"],
+      "nightOwl": false,
+      "chatLines": [
+        "ฮุก 3 วินาทีแรกต้องหยุดนิ้วให้ได้!",
+        "พักเบรกมาดวลตู้เกมกับเกมมี่ก่อน",
+        "แวะคาเฟ่หาแรงบันดาลใจจัดพร็อพถ่ายรีวิว",
+        "เตรียมสคริปต์กระชับ ๆ พร้อมลุยแล้ว"
+      ],
+      "quickPrompts": [
+        "ช่วยเช็กความพร้อมเครื่องมือของช้อปปี้ตอนนี้",
+        "วางโครงสคริปต์คลิปสั้นรีวิวสินค้า 10 วินาที",
+        "สรุปรายการที่ต้องเตรียมก่อนเริ่มลงคลิป"
+      ]
+    },
+    {
+      "id": "vivi",
+      "name": "วีวี่",
+      "role": "The Lamplighter Explains",
+      "group": "video",
+      "focus": false,
+      "color": "#feca57",
+      "roofColor": "#f0a500",
+      "hairColor": "#6c3d1e",
+      "skinColor": "#ffe5d4",
+      "accessory": "lantern",
+      "status": "idle",
+      "liveTask": "รอสั่งลุยตอนใหม่ The Lamplighter Explains",
+      "tasksDoneToday": 1,
+      "badges": ["นักเล่าประวัติศาสตร์", "สายคลิปยาว"],
+      "handoffs": ["neon", "mimi"],
+      "favoriteSpots": ["cinema", "cafe", "fishing"],
+      "nightOwl": false,
+      "chatLines": [
+        "รู้ไหมว่าตะเกียงโบราณจุดยังไง? เดี๋ยวเล่าให้ฟัง!",
+        "โรงหนังกลางแปลงตอนค่ำบรรยากาศดีมากเลย",
+        "มานั่งริมท่าตกปลาคิดฮุกภาษาอังกฤษเพลิน ๆ",
+        "เดี๋ยวส่งสคริปต์ให้นีออนช่วยเช็กความเป๊ะ"
+      ],
+      "quickPrompts": [
+        "เช็กสถานะงาน EP03-EP05 ที่อยู่ในโฟลเดอร์ตอนนี้",
+        "ช่วยเสนอไอเดีย Shorts ประวัติศาสตร์ของใช้ใกล้ตัว 3 ตอน"
+      ]
+    },
+    {
+      "id": "mimi",
+      "name": "มีมี่",
+      "role": "The Last Lamp Tales",
+      "group": "video",
+      "focus": false,
+      "color": "#9b59b6",
+      "roofColor": "#6c3483",
+      "hairColor": "#1b1464",
+      "skinColor": "#f7dfd4",
+      "accessory": "hood",
+      "status": "idle",
+      "liveTask": "พักรอคิวเรื่องเล่าสยองตำนานไทย",
+      "tasksDoneToday": 1,
+      "badges": ["สายนอนดึก", "นักเล่าตำนาน"],
+      "handoffs": ["neon", "vivi"],
+      "favoriteSpots": ["forest", "lighthouse", "cinema"],
+      "nightOwl": true,
+      "chatLines": [
+        "ป่าหิ่งห้อยตอนกลางคืนบรรยากาศได้ฟีลมาก...",
+        "ขึ้นไปดูดาวที่ประภาคารเงียบ ๆ ไอเดียเรื่องหลอนมาเต็ม",
+        "กลางคืนยังไม่นอนนะ กำลังเกลาบรรยากาศตอนใหม่",
+        "แวะโรงหนังกลางแปลงดูจังหวะตัดต่อซาวด์"
+      ],
+      "quickPrompts": [
+        "เช็กสถานะงานค้างของ The Last Lamp Tales ตอนนี้",
+        "เสนอพล็อตเรื่องเล่าตำนานไทยสั้น ๆ 3 แนว"
+      ]
+    },
+    {
+      "id": "neon",
+      "name": "นีออน",
+      "role": "ผู้ตรวจสคริปต์ & QC อิสระ",
+      "group": "video",
+      "focus": false,
+      "color": "#00d2d3",
+      "roofColor": "#01a3a4",
+      "hairColor": "#222f3e",
+      "skinColor": "#ffe4d4",
+      "accessory": "glasses",
+      "status": "idle",
+      "liveTask": "พร้อมตรวจสคริปต์และ QC วิดีโอให้ทุกช่อง",
+      "tasksDoneToday": 2,
+      "badges": ["ตาเหยี่ยว QC", "ทีมเวิร์ก"],
+      "handoffs": ["vivi", "mimi", "maomao"],
+      "favoriteSpots": ["cinema", "tavern", "cafe"],
+      "nightOwl": false,
+      "chatLines": [
+        "ส่งสคริปต์มาได้เลย พร้อมตรวจจุดเชื่อมทุกบรรทัดค่ะ",
+        "เช็ก Fact-check เรียบร้อย สบายใจได้!",
+        "นั่งดูคลิปตัวอย่างที่โรงหนังกลางแปลงอยู่ค่ะ",
+        "แวะมาคุยสรุปคอมเมนต์ที่โรงเตี๊ยมกัน"
+      ],
+      "quickPrompts": [
+        "ช่วยตรวจสคริปต์และเช็กความต่อเนื่องของงานล่าสุด",
+        "สรุปรายงาน QC ล่าสุดที่อยู่ในโฟลเดอร์ 14-นีออน"
+      ]
+    },
+    {
+      "id": "kiki",
+      "name": "กีกี้",
+      "role": "พิธีการบิน & โค้ดเครื่องมือ",
+      "group": "specialist",
+      "focus": false,
+      "color": "#1dd1a1",
+      "roofColor": "#10ac84",
+      "hairColor": "#2c3e50",
+      "skinColor": "#ffe0cc",
+      "accessory": "visor",
+      "status": "idle",
+      "liveTask": "สแตนด์บายงานระบบและเครื่องมือช่วยงาน",
+      "tasksDoneToday": 1,
+      "badges": ["สายเป๊ะ", "นักพัฒนาเครื่องมือ"],
+      "handoffs": ["nanny"],
+      "favoriteSpots": ["lighthouse", "fishing", "onsen"],
+      "nightOwl": false,
+      "chatLines": [
+        "วิวจากประภาคารเห็นขอบฟ้าชัดแจ๋วเลยค่ะ",
+        "เช็กสภาพอากาศบนเกาะวันนี้ ท้องฟ้าโปร่ง!",
+        "นั่งพักริมท่าตกปลาให้สมองโล่งแป๊บนะคะ",
+        "แช่ออนเซ็นอุ่น ๆ หลังเคลียร์โค้ดเสร็จฟินมาก"
+      ],
+      "quickPrompts": [
+        "สรุปรายการเครื่องมือและสถานะงานของกีกี้ตอนนี้",
+        "ช่วยตรวจเช็กสภาพอากาศและรายการเตรียมพร้อม"
+      ]
+    },
+    {
+      "id": "cookie",
+      "name": "คุกกี้",
+      "role": "เฝ้าตลาดและสรุปข่าวสาร",
+      "group": "specialist",
+      "focus": false,
+      "color": "#f3a683",
+      "roofColor": "#e17055",
+      "hairColor": "#5c3a21",
+      "skinColor": "#ffe2cf",
+      "accessory": "scarf",
+      "status": "idle",
+      "liveTask": "สแตนด์บายติดตามข่าวสารประจำวัน",
+      "tasksDoneToday": 1,
+      "badges": ["ใจเย็น", "สายวิเคราะห์"],
+      "handoffs": ["nanny"],
+      "favoriteSpots": ["fishing", "cafe", "lighthouse"],
+      "nightOwl": false,
+      "chatLines": [
+        "ตกปลาต้องใจเย็น เหมือนรอจังหวะดี ๆ นั่นแหละ",
+        "เช้านี้แวะจิบกาแฟอ่านข่าวเบา ๆ ที่คาเฟ่",
+        "ลมทะเลตรงประภาคารเย็นสบายดีจัง",
+        "ค่อย ๆ คิด ไม่รีบร้อนครับ"
+      ],
+      "quickPrompts": [
+        "สรุปภาพรวมข่าวสารสำคัญวันนี้แบบสั้น ๆ",
+        "เช็กสถานะความพร้อมของคุกกี้ตอนนี้"
+      ]
+    },
+    {
+      "id": "runny",
+      "name": "รันนี่",
+      "role": "โค้ชวิ่ง & ดูแลความฟิต",
+      "group": "specialist",
+      "focus": false,
+      "color": "#48dbfb",
+      "roofColor": "#0abde3",
+      "hairColor": "#3d2c2e",
+      "skinColor": "#ffd9be",
+      "accessory": "headband",
+      "status": "idle",
+      "liveTask": "พร้อมจัดตารางซ้อมวิ่งและดูแลความฟิต",
+      "tasksDoneToday": 1,
+      "badges": ["สายฟิต", "พลังล้น"],
+      "handoffs": ["nanny"],
+      "favoriteSpots": ["forest", "onsen", "tavern"],
+      "nightOwl": false,
+      "chatLines": [
+        "วิ่งรอบป่าหิ่งห้อยครบ 5 รอบแล้ว สดชื่นสุด ๆ!",
+        "วิ่งเสร็จต้องมาแช่ออนเซ็นคลายกล้ามเนื้อค่ะ",
+        "อย่าลืมยืดเส้นและดื่มน้ำกันด้วยนะทุกคน!",
+        "วันนี้อากาศเหมาะกับการซ้อม Easy Run มาก"
+      ],
+      "quickPrompts": [
+        "ช่วยจัดตารางวิ่งเบา ๆ สำหรับสัปดาห์นี้",
+        "ส่งผลซ้อมวิ่งวันนี้ให้ช่วยวิเคราะห์หน่อย"
+      ]
+    },
+    {
+      "id": "lala",
+      "name": "ลาล่า",
+      "role": "ธุรกิจหนังสือ Amazon KDP",
+      "group": "specialist",
+      "focus": false,
+      "color": "#fd79a8",
+      "roofColor": "#e84393",
+      "hairColor": "#6d4c41",
+      "skinColor": "#ffe4d4",
+      "accessory": "bow",
+      "status": "idle",
+      "liveTask": "สแตนด์บายงานสมุดระบายสีและหนังสือเด็ก",
+      "tasksDoneToday": 1,
+      "badges": ["สายละมุน", "นักออกแบบหนังสือ"],
+      "handoffs": ["kaka", "nanny"],
+      "favoriteSpots": ["cafe", "onsen", "forest"],
+      "nightOwl": false,
+      "chatLines": [
+        "ดอกไม้ในป่านี้ลายสวยจัง เอาไปวาดสมุดระบายสีได้นะ",
+        "นั่งสเก็ตช์ปกหนังสือที่คาเฟ่เพลินมากค่ะ",
+        "แวะแช่น้ำอุ่นที่ออนเซ็นพักสายตาแป๊บนะคะ",
+        "กำลังเช็กขนาดหน้ากระดาษให้เป๊ะเลย"
+      ],
+      "quickPrompts": [
+        "ช่วยเสนอไอเดียสมุดระบายสี KDP น่ารัก ๆ 3 ธีม",
+        "เช็กสถานะงานหนังสือของลาล่าตอนนี้"
+      ]
+    },
+    {
+      "id": "gamie",
+      "name": "เกมมี่",
+      "role": "พัฒนาเกมทีละไมล์สโตน",
+      "group": "specialist",
+      "focus": false,
+      "color": "#a29bfe",
+      "roofColor": "#6c5ce7",
+      "hairColor": "#2d3436",
+      "skinColor": "#ffe0cc",
+      "accessory": "headphones",
+      "status": "idle",
+      "liveTask": "สแตนด์บายโปรเจกต์เกม TRIM & BALANCE",
+      "tasksDoneToday": 1,
+      "badges": ["สายนอนดึก", "นักสร้างเกม"],
+      "handoffs": ["shopee", "nanny"],
+      "favoriteSpots": ["arcade", "tavern", "lighthouse"],
+      "nightOwl": true,
+      "chatLines": [
+        "ใครอยากดวลตู้เกมอาร์เคดท้ามาได้เลย!",
+        "นั่งผิงไฟในโรงเตี๊ยมคิดระบบเกมเพลย์ใหม่ ๆ อยู่",
+        "ดึกแล้วแต่ไฟไอเดียยังติดอยู่เลยนะ",
+        "ปรับสมดุลเกมทีละนิด สนุกขึ้นเยอะเลย"
+      ],
+      "quickPrompts": [
+        "สรุปไมล์สโตนล่าสุดของเกม TRIM & BALANCE",
+        "ช่วยวางแผนขั้นต่อไปของตัวต้นแบบเกม"
+      ]
+    }
+  ]
+}

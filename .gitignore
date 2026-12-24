@@ -1,0 +1,6 @@
+# Local-only desktop server & launcher files (never publish)
+server.py
+start-village.bat
+launch-village.pyw
+__pycache__/
+*.pyc

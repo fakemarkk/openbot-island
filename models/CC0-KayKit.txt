@@ -1,0 +1,8 @@
+KayKit City Builder Bits 1.0 and KayKit Adventurers Character Pack 1.0
+by Kay Lousberg (https://kaylousberg.com)
+License: CC0 1.0 Universal. Free to use, no attribution required.
+https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+
+To use your own .vrm character, put nanny.vrm (or another bot id) in models/vrm/
+and add that id to models/vrm/index.json, then refresh the page.

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenBot Island · หมู่บ้านทีมบอท 12 ตัว</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Top HUD -->
+  <header id="top-bar">
+    <div class="hud-group">
+      <div class="brand-card">
+        <span style="font-size: 22px;">🏝️</span>
+        <div>
+          <div class="brand-title" id="village-title">OpenBot Island · หมู่บ้านทีมบอท 12 ตัว</div>
+          <div class="brand-sub" id="village-clock">กำลังโหลดเวลา...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn" id="btn-reset-cam" title="กลับมุมมองเริ่มต้น">🎯 มุมเริ่มต้น</button>
+      <button class="hud-btn" id="btn-focus-cam" title="ซูมไปโซน 3 บอทโฟกัส">⭐ โซนโฟกัส</button>
+      <button class="hud-btn" id="btn-demo" title="เร่งเวลาเพื่อดูกิจวัตรตลอดวัน">⏩ DEMO</button>
+      <button class="hud-btn" id="btn-time-mode" title="สลับช่วงเวลา">🕒 ตามเวลาจริง</button>
+      <button class="hud-btn active" id="btn-labels" title="เปิด/ปิดป้ายชื่อ">🏷️ ป้ายชื่อ</button>
+      <button class="hud-btn active" id="btn-perf" title="สลับโหมดภาพลื่น / ภาพละเอียด">⚡ โหมดลื่น</button>
+      <button class="hud-btn" id="btn-diary" title="เปิดกระดานไดอารี่ทีม">📖 ไดอารี่</button>
+      <button class="hud-btn" id="btn-reload" title="โหลดข้อมูลล่าสุดจาก village-data.json">🔄 รีเฟรช</button>
+      <span class="wasd-hint">WASD เลื่อนแมพ</span>
+    </div>
+  </header>
+
+  <!-- Live Activity Feed -->
+  <aside id="activity-feed">
+    <div class="feed-header">
+      <span>🌿 กิจกรรมบนเกาะตอนนี้</span>
+      <span id="live-count" style="color: #1dd1a1;">LIVE 0</span>
+    </div>
+    <ul id="feed-list"></ul>
+  </aside>
+
+  <!-- Right Inspector & Task Box -->
+  <aside id="inspector" class="hidden">
+    <div class="insp-head">
+      <div>
+        <div class="insp-title" id="insp-title">ชื่อบอท</div>
+        <div class="insp-role" id="insp-role">บทบาท</div>
+      </div>
+      <button class="close-btn" id="btn-close-insp" aria-label="ปิด">✕</button>
+    </div>
+    <div id="insp-body"></div>
+  </aside>
+
+  <!-- Bottom Bot Dock -->
+  <nav id="bot-dock" aria-label="รายชื่อบอททั้ง 12 ตัว"></nav>
+
+  <!-- Diary Modal -->
+  <div id="diary-modal" class="hidden">
+    <div class="diary-box">
+      <div class="insp-head">
+        <div>
+          <div class="insp-title">📖 กระดานไดอารี่หมู่บ้าน</div>
+          <div class="insp-role" id="diary-updated">อัปเดตล่าสุด</div>
+        </div>
+        <button class="close-btn" id="btn-close-diary" aria-label="ปิด">✕</button>
+      </div>
+      <div id="diary-list"></div>
+    </div>
+  </div>
+
+  <div id="toast">คัดลอกคำสั่งแล้ว!</div>
+
+  <script type="module" src="app.js?v=8"></script>
+</body>
+</html>
