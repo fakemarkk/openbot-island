@@ -66,8 +66,9 @@ const PUBLIC_ZONES = {
   arcade:     { id: 'arcade',     name: '🕹️ ซุ้มตู้เกมอาร์เคด',     desc: 'ซุ้มตู้เกมไฟนีออนสีอุ่น จุดดวลเกมแก้เครียดช่วงพักเบรก',               x: 30,  z: -24, y: 0,    radius: 3.2, activityText: 'ดวลตู้เกมอาร์เคด' },
   lighthouse: { id: 'lighthouse', name: '🗼 ประภาคารสูง & เนินดูดาว', desc: 'ประภาคารสูงบนเนินเหนือเกาะ ไฟหมุนตอนกลางคืน',                     x: 0,   z: -36, y: 4.22, radius: 6.2, activityText: 'ชมวิวจากประภาคารสูง', labelLift: 16 },
   farm:       { id: 'farm',       name: '🥕 สวนผัก & สวนผลไม้',      desc: 'แปลงผักแครอท กะหล่ำปลี ฟักทอง และสวนผลไม้ ให้บอทมาช่วยปลูก รดน้ำ และเก็บเกี่ยว', x: -14, z: 10, y: 0, radius: 3.8, activityText: 'ปลูกและเก็บผักผลไม้', labelLift: 4.2 },
-  market:     { id: 'market',     name: '🏪 ร้านขายของหมู่บ้าน',      desc: 'ร้านรับซื้อผัก ผลไม้ ปลาสด และของจากเหมืองที่บอทหามาเองบนเกาะ',         x: 12,  z: 10,  y: 0,    radius: 2.8, activityText: 'เอาของมาขายที่ร้าน', labelLift: 4.6 },
-  mine:       { id: 'mine',       name: '⛏️ เหมืองมอนน่ารัก',      desc: 'ปากถ้ำพาสเทล มอนตัวกลมเกิดเรื่อย ๆ มีบอสนุ่มเป็นครั้งคราว บอทตั้งปาร์ตี้ขุดของไปขาย ถ้าพลังเหลือน้อยจะถอยไปแช่ออนเซ็น', x: 6, z: 36, y: 0, radius: 4.4, activityText: 'ลุยเหมืองกับปาร์ตี้', labelLift: 5.2 }
+  market:     { id: 'market',     name: '🏪 ร้านขายของหมู่บ้าน',      desc: 'ร้านรับซื้อผัก ผลไม้ ปลาสด หินจากเหมือง และใยจากทุ่งมอนที่บอทหามาเอง', x: 12,  z: 10,  y: 0,    radius: 2.8, activityText: 'เอาของมาขายที่ร้าน', labelLift: 4.6 },
+  mine:       { id: 'mine',       name: '⛏️ เหมืองหิน',            desc: 'ลานหินนอกหมู่บ้าน กองหินเต็มลาน บอทมาขุดหินน่ารักไปขายเป็นเหรียญ', x: 70, z: 18, y: 0, radius: 11, activityText: 'ขุดหินหาเหรียญ', labelLift: 6.4 },
+  den:        { id: 'den',        name: '🎀 ทุ่งมอน',             desc: 'ทุ่งนุ่มนอกหมู่บ้าน แยกจากเหมืองและไม่ติดบ้าน มีมอน 5 ชนิดกับบอสใหญ่ บอทใช้สกิลตามอาชีพ ถ้าพลังเหลือน้อยจะถอยไปแช่ออนเซ็น', x: -66, z: 34, y: 0, radius: 11.5, activityText: 'ลุยทุ่งมอนกับปาร์ตี้', labelLift: 6.6 }
 };
 
 const MARKET_STATS = {
@@ -83,7 +84,36 @@ const PRODUCE_CATALOG = {
   veggie: { type: 'veggie', label: '🥕 แครอท & ฟักทอง',   color: 0xff7b29, price: 25 },
   fruit:  { type: 'fruit',  label: '🍎 ผลไม้สดจากสวน',   color: 0xff595e, price: 30 },
   ore:    { type: 'ore',    label: '💠 หินน่ารัก',         color: 0x8ec8ff, price: 18 },
-  gem:    { type: 'gem',    label: '🌟 แก้วบอสนุ่ม',       color: 0xffd166, price: 80 }
+  gem:    { type: 'gem',    label: '🌟 แก้วบอสนุ่ม',       color: 0xffd166, price: 80 },
+  fluff:  { type: 'fluff',  label: '🎀 ใยนุ่ม',           color: 0xffc1d4, price: 22 }
+};
+
+// Annex gates sit on the main shore. Bridges run from each gate to the pad center.
+const MINE_GATE = { x: 39.2, z: 10.2 };
+const DEN_GATE = { x: -35.6, z: 18.6 };
+const MONSTER_KINDS = ['blob', 'shroom', 'chick', 'crab', 'cloud'];
+// Each kind keeps its own patch on the den. Shared orbit made them walk in a line.
+const MONSTER_PATCHES = {
+  blob:   { x: -4.4, z: -2.6, roam: 1.15, pace: 0.55 },
+  shroom: { x:  4.8, z: -3.1, roam: 0.9,  pace: 0.32 },
+  chick:  { x: -3.2, z:  4.6, roam: 1.35, pace: 0.78 },
+  crab:   { x:  5.1, z:  3.4, roam: 0.7,  pace: 0.26 },
+  cloud:  { x:  0.4, z: -5.4, roam: 1.05, pace: 0.41 },
+  boss:   { x:  0.2, z:  0.6, roam: 0.8,  pace: 0.16 }
+};
+const JOB_SKILLS = {
+  nanny:  { name: 'คทาหัวหน้า', color: 0xffd166, shape: 'staff' },
+  kaka:   { name: 'พู่กันสี', color: 0xff9f43, shape: 'brush' },
+  maomao: { name: 'สเลตถ่ายคลิป', color: 0x74b9ff, shape: 'board' },
+  shopee: { name: 'ป้ายราคา', color: 0xff7675, shape: 'tag' },
+  vivi:   { name: 'แสงโคม', color: 0xffd97d, shape: 'lantern' },
+  mimi:   { name: 'เงาหนังสือ', color: 0xb388eb, shape: 'wisp' },
+  neon:   { name: 'แสงตรวจ', color: 0x55efc4, shape: 'scan' },
+  kiki:   { name: 'ประแจเครื่องมือ', color: 0x63e6be, shape: 'wrench' },
+  cookie: { name: 'ม้วนข่าว', color: 0xf8a5c2, shape: 'scroll' },
+  runny:  { name: 'ถีบสายฟิต', color: 0x7ed6df, shape: 'kick' },
+  lala:   { name: 'สมุดนิทาน', color: 0xfda7df, shape: 'book' },
+  gamie:  { name: 'ปุ่มเกม', color: 0xa29bfe, shape: 'button' }
 };
 
 // Terrain geometry constants for accurate walking height & stair climbing
@@ -157,8 +187,9 @@ const lanternLights = [];
 const pathBulbs = [];
 let pathNight = 0;
 const mineMonsters = [];
+const mineRocks = [];
 let slimeSpawnIn = 5;
-let bossSpawnIn = 28;
+let bossSpawnIn = 75;
 const windowMats = [];
 const botEntities = [];
 const npcEntities = [];
@@ -808,7 +839,7 @@ function buildIslandTerrain() {
   const targets = [
     [-22, -12], [20, -8], [0, 40.2], [-30, 10],
     [-30, -24], [32, 16], [30, -24], [0, -18.2],
-    [-14, 10], [12, 10]
+    [-14, 10], [12, 10], [38.4, 10.0], [-34.2, 18.2]
   ];
   targets.forEach(([tx, tz]) => {
     const dx = tx;
@@ -827,6 +858,227 @@ function buildIslandTerrain() {
       scene.add(stone);
     }
   });
+
+  buildAnnexLand();
+}
+
+function buildAnnexLand() {
+  const grassTex = makeACGrassTexture();
+  const sandMat = new THREE.MeshStandardMaterial({ color: 0xf7e1ad, roughness: 0.92 });
+  const cliffMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.95 });
+  const mineMat = new THREE.MeshStandardMaterial({ color: 0xd9c7a4, roughness: 0.95 });
+  const denMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 });
+
+  const pad = (x, z, radius, topMat) => {
+    const sand = new THREE.Mesh(new THREE.CylinderGeometry(radius + 2.4, radius + 3.6, 1.55, 28), sandMat);
+    sand.position.set(x, -1.02, z);
+    sand.castShadow = false;
+    sand.receiveShadow = true;
+    scene.add(sand);
+    const cliff = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius + 0.8, 0.85, 28), cliffMat);
+    cliff.position.set(x, -0.46, z);
+    cliff.castShadow = false;
+    cliff.receiveShadow = true;
+    scene.add(cliff);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(radius - 0.2, radius, 0.26, 28), topMat);
+    top.position.set(x, -0.08, z);
+    top.castShadow = false;
+    top.receiveShadow = true;
+    scene.add(top);
+  };
+
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x8d5a3c, roughness: 0.84 });
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0xf3e6c8, roughness: 0.7 });
+  // Local +z is the span. yaw = atan2(dx, dz) maps local +z to (sin yaw, 0, cos yaw) = (dx, dz) / length.
+  // Side posts use local +x, which lands on (cos yaw, 0, -sin yaw), perpendicular to that span.
+  const woodenBridge = (gate, zone, padR) => {
+    const dx = zone.x - gate.x;
+    const dz = zone.z - gate.z;
+    const span = Math.hypot(dx, dz) || 1;
+    const ux = dx / span;
+    const uz = dz / span;
+    let ax = gate.x;
+    let az = gate.z;
+    for (let t = 0; t <= span; t += 0.15) {
+      const x = gate.x + ux * t;
+      const z = gate.z + uz * t;
+      if (Math.hypot(x, z) >= 46) {
+        ax = x;
+        az = z;
+        break;
+      }
+    }
+    const bx = zone.x - ux * (padR - 1.15);
+    const bz = zone.z - uz * (padR - 1.15);
+    const len = Math.hypot(bx - ax, bz - az);
+    const yaw = Math.atan2(bx - ax, bz - az);
+    const planks = makeWoodPlankTexture('#c48f5a', '#8c5a33', 1, Math.max(4, Math.round(len / 1.5)));
+    const deck = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.18, len),
+      new THREE.MeshStandardMaterial({ map: planks, roughness: 0.78 })
+    );
+    deck.position.set((ax + bx) / 2, 0.1, (az + bz) / 2);
+    deck.rotation.y = yaw;
+    deck.castShadow = false;
+    deck.receiveShadow = true;
+    scene.add(deck);
+    [-1.45, 1.45].forEach(side => {
+      [0.42, 0.78].forEach(height => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, len), ropeMat);
+        rail.position.set(
+          (ax + bx) / 2 + Math.cos(yaw) * side,
+          height,
+          (az + bz) / 2 - Math.sin(yaw) * side
+        );
+        rail.rotation.y = yaw;
+        rail.castShadow = false;
+        scene.add(rail);
+      });
+    });
+    const posts = Math.max(3, Math.round(len / 3.2));
+    for (let i = 0; i <= posts; i += 1) {
+      const t = i / posts;
+      const px = ax + (bx - ax) * t;
+      const pz = az + (bz - az) * t;
+      [-1.45, 1.45].forEach(side => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.15, 6), railMat);
+        post.position.set(px + Math.cos(yaw) * side, -0.22, pz - Math.sin(yaw) * side);
+        post.castShadow = false;
+        scene.add(post);
+      });
+    }
+    return { x: bx, z: bz };
+  };
+
+  const dressIsland = (zone, padR, specs, avoid) => {
+    const bushMat = new THREE.MeshStandardMaterial({ color: zone.id === 'mine' ? 0x2f9e44 : 0x37b24d, roughness: 0.76 });
+    const tuftMat = new THREE.MeshStandardMaterial({ color: 0x8ce99a, roughness: 0.82 });
+    const rockMat = new THREE.MeshStandardMaterial({ color: zone.id === 'mine' ? 0xb7a2d6 : 0xc5b59a, roughness: 0.9 });
+    const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xe7d7c3, roughness: 0.95 });
+    const reedMat = new THREE.MeshStandardMaterial({ color: 0x69db7c, roughness: 0.8 });
+    specs.forEach(spec => {
+      if (Math.hypot(spec.x, spec.z) > padR - 0.8) return;
+      const wx = zone.x + spec.x;
+      const wz = zone.z + spec.z;
+      if (avoid.some(p => Math.hypot(wx - p.x, wz - p.z) < p.r)) return;
+      if (spec.tree) {
+        const tree = makeACTree(spec.tree, spec.scale || 0.75);
+        tree.position.set(wx, 0, wz);
+        tree.rotation.y = spec.yaw || 0;
+        tree.traverse(obj => { obj.castShadow = false; });
+        scene.add(tree);
+        return;
+      }
+      if (spec.flower) {
+        makeFlowerPatch(wx, wz, spec.flower, spec.style || 0);
+        return;
+      }
+      let mesh = null;
+      if (spec.bush) {
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(spec.bush, 8, 6), bushMat);
+        mesh.scale.y = 0.62;
+        mesh.position.y = spec.bush * 0.45;
+      } else if (spec.rock) {
+        mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(spec.rock, 0), rockMat);
+        mesh.position.y = spec.rock * 0.55;
+        mesh.rotation.y = spec.x;
+      } else if (spec.pebble) {
+        mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(spec.pebble, 0), pebbleMat);
+        mesh.position.y = spec.pebble * 0.4;
+      } else if (spec.tuft) {
+        mesh = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 5), tuftMat);
+        mesh.position.y = 0.2;
+      } else if (spec.reed) {
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.7, 5), reedMat);
+        mesh.position.y = 0.34;
+      }
+      if (!mesh) return;
+      mesh.position.x = wx;
+      mesh.position.z = wz;
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+    });
+  };
+
+  const sign = (x, z, color) => {
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.1, 1.5, 6),
+      new THREE.MeshStandardMaterial({ color: 0x8d5a3c, roughness: 0.85 })
+    );
+    post.position.set(x, 0.75, z);
+    post.castShadow = false;
+    scene.add(post);
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.48, 0.08),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.6 })
+    );
+    board.position.set(x, 1.35, z);
+    board.rotation.y = Math.atan2(-x, -z);
+    board.castShadow = false;
+    scene.add(board);
+  };
+
+  const mine = PUBLIC_ZONES.mine;
+  const den = PUBLIC_ZONES.den;
+  pad(mine.x, mine.z, 13, mineMat);
+  pad(den.x, den.z, 13.5, denMat);
+  const mineLanding = woodenBridge(MINE_GATE, mine, 13);
+  const denLanding = woodenBridge(DEN_GATE, den, 13.5);
+  sign(MINE_GATE.x - 1.4, MINE_GATE.z - 1.6, 0xcbb7e4);
+  sign(DEN_GATE.x + 1.6, DEN_GATE.z - 1.4, 0xffc1d4);
+
+  const mineAvoid = [{ x: mineLanding.x, z: mineLanding.z, r: 2.4 }, { x: mine.x, z: mine.z - 7.2, r: 3.2 }];
+  dressIsland(mine, 13, [
+    { tree: 'pine', x: 8.2, z: 7.4, scale: 0.82, yaw: 0.4 },
+    { tree: 'pine', x: 6.4, z: -8.6, scale: 0.74, yaw: 1.2 },
+    { tree: 'palm', x: -1.5, z: 10.2, scale: 0.7, yaw: 0.2 },
+    { rock: 0.72, x: 10.2, z: -1.4 },
+    { rock: 0.48, x: 9.4, z: 3.2 },
+    { rock: 0.55, x: -6.8, z: 8.8 },
+    { rock: 0.36, x: 4.2, z: 9.6 },
+    { bush: 0.55, x: -8.4, z: 5.2 },
+    { bush: 0.4, x: 2.8, z: -10.0 },
+    { tuft: 1, x: -8.2, z: -6.5 },
+    { tuft: 1, x: 11.0, z: 1.6 },
+    { tuft: 1, x: -4.2, z: 10.4 },
+    { tuft: 1, x: 7.6, z: -6.4 },
+    { pebble: 0.16, x: 9.8, z: -4.4 },
+    { pebble: 0.12, x: -7.2, z: 6.6 },
+    { pebble: 0.14, x: 3.4, z: 8.8 },
+    { reed: 1, x: -11.2, z: -3.4 },
+    { reed: 1, x: -10.4, z: 2.2 },
+    { reed: 1, x: 11.4, z: -3.6 }
+  ], mineAvoid);
+
+  const denAvoid = [{ x: denLanding.x, z: denLanding.z, r: 2.4 }];
+  Object.values(MONSTER_PATCHES).forEach(patch => {
+    denAvoid.push({ x: den.x + patch.x, z: den.z + patch.z, r: patch === MONSTER_PATCHES.boss ? 2.4 : 1.8 });
+  });
+  dressIsland(den, 13.5, [
+    { tree: 'sakura', x: -8.6, z: 6.2, scale: 0.78, yaw: 0.6 },
+    { tree: 'round', x: 8.8, z: 5.4, scale: 0.72, yaw: 1.1 },
+    { tree: 'fruit', x: 1.4, z: 10.0, scale: 0.7, yaw: 0.3 },
+    { tree: 'willow', x: -7.8, z: -7.2, scale: 0.66, yaw: 2.0 },
+    { tree: 'mushroom', x: 7.2, z: -6.8, scale: 0.62, yaw: 0.8 },
+    { bush: 0.5, x: -10.2, z: -1.2 },
+    { bush: 0.42, x: 8.4, z: -8.2 },
+    { bush: 0.36, x: -2.4, z: -9.6 },
+    { rock: 0.42, x: -9.4, z: 2.4 },
+    { rock: 0.34, x: 4.6, z: 8.6 },
+    { rock: 0.28, x: -5.5, z: -8.6 },
+    { tuft: 1, x: -5.8, z: 8.4 },
+    { tuft: 1, x: 6.2, z: -8.8 },
+    { tuft: 1, x: -10.0, z: 4.6 },
+    { tuft: 1, x: 2.6, z: -8.2 },
+    { flower: 0xffc1d4, style: 0, x: -6.2, z: -5.2 },
+    { flower: 0xffd166, style: 1, x: 6.8, z: 1.2 },
+    { flower: 0xc0eb75, style: 2, x: -1.8, z: 7.2 },
+    { pebble: 0.12, x: 8.2, z: -3.4 },
+    { reed: 1, x: 11.6, z: -4.2 },
+    { reed: 1, x: 10.2, z: -7.4 },
+    { reed: 1, x: -11.8, z: 3.2 }
+  ], denAvoid);
 }
 
 function cloneMaterials(root) {
@@ -1574,6 +1826,7 @@ function optimizeEntireScene() {
   npcEntities.forEach(n => { if (n.mesh) skipRoots.add(n.mesh); });
   islandCritters.forEach(c => { if (c.mesh) skipRoots.add(c.mesh); });
   mineMonsters.forEach(mon => { if (mon.mesh) skipRoots.add(mon.mesh); });
+  mineRocks.forEach(rock => { if (rock.mesh) skipRoots.add(rock.mesh); });
   clouds.forEach(c => { if (c.group) skipRoots.add(c.group); });
   smokePuffs.forEach(p => { if (p.mesh) skipRoots.add(p.mesh); });
   steamPuffs.forEach(p => { if (p.mesh) skipRoots.add(p.mesh); });
@@ -1785,43 +2038,95 @@ function registerZoneLabel(zone) {
   zoneLabelEls.push({ zone, el });
 }
 
-function makeCuteMon(isBoss) {
-  const zone = PUBLIC_ZONES.mine;
-  const group = new THREE.Group();
-  const color = isBoss ? 0xffb7d5 : [0x9ad7ff, 0xc8f7c5, 0xffe08a, 0xffc1d4][mineMonsters.length % 4];
-  const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.42, emissive: 0xfff1f6, emissiveIntensity: 0 });
-  const body = new THREE.Mesh(new THREE.SphereGeometry(isBoss ? 1.05 : 0.4, 16, 12), bodyMat);
-  body.scale.y = 0.78;
-  body.position.y = isBoss ? 1.05 : 0.36;
-  body.castShadow = false;
-  group.add(body);
+function addMonEyes(group, y, z, spread, scale) {
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3a2a32 });
   const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const eyeY = isBoss ? 1.22 : 0.46;
-  const eyeZ = isBoss ? 0.72 : 0.28;
-  const spread = isBoss ? 0.34 : 0.13;
   [-spread, spread].forEach(ex => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(isBoss ? 0.12 : 0.055, 8, 8), eyeMat);
-    eye.position.set(ex, eyeY, eyeZ);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055 * scale, 8, 8), eyeMat);
+    eye.position.set(ex, y, z);
+    eye.castShadow = false;
     group.add(eye);
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(isBoss ? 0.04 : 0.02, 6, 6), shineMat);
-    shine.position.set(ex + 0.03, eyeY + 0.03, eyeZ + 0.04);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.02 * scale, 6, 6), shineMat);
+    shine.position.set(ex + 0.025 * scale, y + 0.03 * scale, z + 0.03);
     group.add(shine);
   });
-  const blush = new THREE.Mesh(
-    new THREE.SphereGeometry(isBoss ? 0.1 : 0.04, 6, 6),
-    new THREE.MeshBasicMaterial({ color: 0xff9aa8 })
-  );
-  blush.position.set(spread + 0.08, eyeY - 0.08, eyeZ - 0.05);
-  group.add(blush);
-  if (isBoss) {
-    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshStandardMaterial({ color: 0xff7eb6 }));
-    bow.position.set(0.55, 1.7, 0);
-    group.add(bow);
+}
+
+function makeCuteMon(kind) {
+  const zone = PUBLIC_ZONES.den;
+  const isBoss = kind === 'boss';
+  const group = new THREE.Group();
+  const stats = {
+    blob:   { hp: 26, dmg: 4, reach: 2.15, name: 'วุ้นกลม', color: 0x9ad7ff },
+    shroom: { hp: 34, dmg: 5, reach: 2.25, name: 'เห็ดนิ่ม', color: 0xff8fab },
+    chick:  { hp: 24, dmg: 3, reach: 2.1, name: 'เจ้านกกลม', color: 0xffe08a },
+    crab:   { hp: 40, dmg: 6, reach: 2.35, name: 'ปูไหม', color: 0xffb3c7 },
+    cloud:  { hp: 30, dmg: 4, reach: 2.45, name: 'เมฆปุย', color: 0xf7fbff },
+    boss:   { hp: 220, dmg: 9, reach: 3.5, name: 'บอสพุดดิ้งมงกุฎ', color: 0xffc2e2 }
+  }[kind] || { hp: 28, dmg: 4, reach: 2.2, name: 'มอน', color: 0xffffff };
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: stats.color,
+    roughness: 0.45,
+    emissive: 0xfff1f6,
+    emissiveIntensity: 0
+  });
+  const plain = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.5 });
+  const meshAt = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = false;
+    group.add(m);
+    return m;
+  };
+
+  if (kind === 'shroom') {
+    meshAt(new THREE.CylinderGeometry(0.16, 0.22, 0.55, 8), plain(0xfff6e4), 0, 0.28, 0);
+    const cap = meshAt(new THREE.SphereGeometry(0.46, 12, 10), bodyMat, 0, 0.62, 0);
+    cap.scale.y = 0.48;
+    meshAt(new THREE.SphereGeometry(0.08, 6, 6), plain(0xffffff), 0.16, 0.78, 0.18);
+    meshAt(new THREE.SphereGeometry(0.06, 6, 6), plain(0xffffff), -0.14, 0.74, 0.12);
+    addMonEyes(group, 0.48, 0.28, 0.12, 0.8);
+  } else if (kind === 'chick') {
+    meshAt(new THREE.SphereGeometry(0.38, 12, 10), bodyMat, 0, 0.38, 0);
+    const beak = meshAt(new THREE.ConeGeometry(0.08, 0.22, 6), plain(0xff922b), 0, 0.36, 0.34);
+    beak.rotation.x = -Math.PI / 2;
+    meshAt(new THREE.SphereGeometry(0.12, 6, 6), plain(0xffd43b), -0.22, 0.42, 0);
+    meshAt(new THREE.SphereGeometry(0.12, 6, 6), plain(0xffd43b), 0.22, 0.42, 0);
+    meshAt(new THREE.SphereGeometry(0.1, 6, 6), plain(0xff8787), 0, 0.72, 0);
+    addMonEyes(group, 0.5, 0.28, 0.12, 0.85);
+  } else if (kind === 'crab') {
+    const body = meshAt(new THREE.SphereGeometry(0.4, 12, 10), bodyMat, 0, 0.32, 0);
+    body.scale.y = 0.55;
+    [-0.42, 0.42].forEach(cx => {
+      meshAt(new THREE.BoxGeometry(0.22, 0.12, 0.16), plain(0xff8fa3), cx, 0.28, 0.28);
+    });
+    [-0.16, 0.16].forEach(ex => {
+      meshAt(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 5), plain(0xffe3ea), ex, 0.58, 0.12);
+    });
+    addMonEyes(group, 0.7, 0.16, 0.16, 0.7);
+  } else if (kind === 'cloud') {
+    meshAt(new THREE.SphereGeometry(0.36, 12, 10), bodyMat, 0, 0.48, 0);
+    meshAt(new THREE.SphereGeometry(0.26, 10, 8), bodyMat, -0.28, 0.4, 0.02);
+    meshAt(new THREE.SphereGeometry(0.24, 10, 8), bodyMat, 0.3, 0.42, -0.02);
+    addMonEyes(group, 0.5, 0.28, 0.12, 0.8);
+  } else if (isBoss) {
+    meshAt(new THREE.SphereGeometry(1.25, 16, 12), bodyMat, 0, 1.35, 0).scale.y = 0.86;
+    meshAt(new THREE.SphereGeometry(0.28, 8, 8), plain(0xfff0f6), -0.7, 2.15, 0);
+    meshAt(new THREE.SphereGeometry(0.28, 8, 8), plain(0xfff0f6), 0.7, 2.15, 0);
+    meshAt(new THREE.ConeGeometry(0.34, 0.42, 5), plain(0xffd166), 0, 2.55, 0);
+    meshAt(new THREE.SphereGeometry(0.55, 10, 8), plain(0xfff6ea), 0, 1.15, 0.72);
+    [-0.95, 0.95].forEach(ax => meshAt(new THREE.SphereGeometry(0.28, 8, 8), bodyMat, ax, 1.15, 0.1));
+    addMonEyes(group, 1.7, 0.95, 0.38, 2.1);
+  } else {
+    const body = meshAt(new THREE.SphereGeometry(0.4, 14, 12), bodyMat, 0, 0.36, 0);
+    body.scale.y = 0.78;
+    addMonEyes(group, 0.46, 0.28, 0.13, 1);
+    meshAt(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff9aa8 }), 0.2, 0.36, 0.24);
   }
+
+  const patch = MONSTER_PATCHES[kind] || MONSTER_PATCHES.blob;
   const ang = Math.random() * Math.PI * 2;
-  const dist = isBoss ? 0.4 : 1.4 + Math.random() * 2.4;
-  group.position.set(zone.x + Math.cos(ang) * dist, 0, zone.z + Math.sin(ang) * dist);
+  group.position.set(zone.x + patch.x, 0, zone.z + patch.z);
   scene.add(group);
   const bar = document.createElement('div');
   bar.className = isBoss ? 'hp-bar boss float' : 'hp-bar float';
@@ -1831,13 +2136,21 @@ function makeCuteMon(isBoss) {
   return {
     mesh: group,
     bodyMat,
-    hp: isBoss ? 180 : 28,
-    hpMax: isBoss ? 180 : 28,
+    hp: stats.hp,
+    hpMax: stats.hp,
     boss: isBoss,
+    kind,
+    name: stats.name,
+    dmg: stats.dmg,
+    reach: stats.reach,
     hitCd: 0.6,
     bar,
     fill,
-    wander: ang
+    wander: ang,
+    homeX: zone.x + patch.x,
+    homeZ: zone.z + patch.z,
+    roam: patch.roam,
+    pace: patch.pace
   };
 }
 
@@ -1845,32 +2158,93 @@ function buildMineZone() {
   const z = PUBLIC_ZONES.mine;
   const g = new THREE.Group();
   g.position.set(z.x, z.y, z.z);
-  const rock = new THREE.MeshStandardMaterial({ color: 0xd7c4ee, roughness: 0.82 });
-  const arch = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.3, 2.2), rock);
-  arch.position.set(0, 1.05, -1.3);
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0xcbb7e4, roughness: 0.86 });
+  const bigMat = new THREE.MeshStandardMaterial({ color: 0xb7a2d6, roughness: 0.9 });
+  const oreMat = new THREE.MeshStandardMaterial({ color: 0x9ad7ff, emissive: 0x9ad7ff, emissiveIntensity: 0.22, roughness: 0.35 });
+  const arch = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.7, 2.6), rockMat);
+  arch.position.set(0, 1.25, -7.2);
   arch.castShadow = false;
   g.add(arch);
   const mouth = new THREE.Mesh(
-    new THREE.BoxGeometry(1.7, 1.35, 0.4),
+    new THREE.BoxGeometry(2.2, 1.55, 0.5),
     new THREE.MeshStandardMaterial({ color: 0x6d5a86, roughness: 0.9 })
   );
-  mouth.position.set(0, 0.78, -0.25);
+  mouth.position.set(0, 0.9, -6.0);
+  mouth.castShadow = false;
   g.add(mouth);
-  [[-1.5, 0.35, 0.4], [1.45, 0.28, 0.2], [0.2, 0.22, 1.3]].forEach(([x, y, zed]) => {
-    const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), rock);
-    pebble.position.set(x, y, zed);
-    g.add(pebble);
-  });
-  const crystalMat = new THREE.MeshStandardMaterial({ color: 0x9ad7ff, emissive: 0x9ad7ff, emissiveIntensity: 0.25 });
-  [-0.55, 0.45].forEach(x => {
-    const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 5), crystalMat);
-    crystal.position.set(x, 0.34, 0.85);
-    g.add(crystal);
-  });
+  for (let i = 0; i < 46; i += 1) {
+    const ang = i * 2.399;
+    const dist = 1.5 + (i % 8) * 1.15;
+    const s = 0.26 + (i % 5) * 0.13;
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), i % 5 === 0 ? bigMat : rockMat);
+    rock.position.set(Math.cos(ang) * dist, s * 0.6, Math.sin(ang) * dist);
+    rock.rotation.set(0.2 * i, 0.4 * i, 0);
+    rock.castShadow = false;
+    g.add(rock);
+    if (i % 3 === 0) {
+      const chip = new THREE.Mesh(new THREE.OctahedronGeometry(0.09 + (i % 3) * 0.03), oreMat);
+      chip.position.set(Math.cos(ang) * dist, s * 1.2, Math.sin(ang) * dist);
+      chip.castShadow = false;
+      g.add(chip);
+    }
+  }
   scene.add(g);
   clickableMeshes.push(g);
   registerZoneLabel(z);
-  for (let i = 0; i < 3; i += 1) mineMonsters.push(makeCuteMon(false));
+
+  const nodes = [
+    [-4.4, 1.4], [3.8, 2.6], [0.5, -4.8], [5.4, -1.2], [-2.4, -3.0],
+    [1.6, 5.2], [-5.6, -1.5], [2.8, -3.6], [-1.3, 3.8], [4.6, 4.4],
+    [-3.6, 5.0], [0.3, 1.5]
+  ];
+  nodes.forEach(([lx, lz], i) => {
+    const node = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.64, 0), rockMat);
+    body.position.y = 0.44;
+    body.castShadow = false;
+    node.add(body);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), oreMat);
+    gem.position.y = 0.98;
+    gem.name = 'spark';
+    gem.castShadow = false;
+    node.add(gem);
+    node.position.set(z.x + lx, 0, z.z + lz);
+    scene.add(node);
+    mineRocks.push({ mesh: node, x: node.position.x, z: node.position.z, readyIn: 0, phase: i });
+  });
+}
+
+function buildDenZone() {
+  const z = PUBLIC_ZONES.den;
+  const g = new THREE.Group();
+  g.position.set(z.x, 0, z.z);
+  const rug = new THREE.Mesh(
+    new THREE.CircleGeometry(2.6, 24),
+    new THREE.MeshStandardMaterial({ color: 0xfff0f6, roughness: 0.95 })
+  );
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.y = 0.04;
+  rug.receiveShadow = true;
+  g.add(rug);
+  const petal = new THREE.MeshStandardMaterial({ color: 0xffc1d4, roughness: 0.7 });
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x8ce99a, roughness: 0.8 });
+  for (let i = 0; i < 16; i += 1) {
+    const ang = (i / 16) * Math.PI * 2;
+    const dist = 6.4 + (i % 2) * 1.5;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.46, 5), leaf);
+    stem.position.set(Math.cos(ang) * dist, 0.22, Math.sin(ang) * dist);
+    stem.castShadow = false;
+    g.add(stem);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), petal);
+    head.position.set(Math.cos(ang) * dist, 0.52, Math.sin(ang) * dist);
+    head.castShadow = false;
+    g.add(head);
+  }
+  scene.add(g);
+  clickableMeshes.push(g);
+  registerZoneLabel(z);
+  MONSTER_KINDS.forEach(kind => mineMonsters.push(makeCuteMon(kind)));
+  mineMonsters.push(makeCuteMon('boss'));
 }
 
 function buildPublicZones() {
@@ -3310,6 +3684,7 @@ function buildPublicZones() {
   }
 
   buildMineZone();
+  buildDenZone();
 }
 
 function buildPathLights() {
@@ -3707,7 +4082,10 @@ function buildDecorations() {
     if (Math.hypot(x + 30, z + 24) < 5.5) return true;
     if (Math.hypot(x + 14, z - 10) < 6.8) return true; // Keep farm garden clear
     if (Math.hypot(x - 12, z - 10) < 5.8) return true; // Keep farmers market clear
-    if (Math.hypot(x - 6, z - 36) < 6.2) return true; // Keep the cute mine clear
+    if (Math.hypot(x - 70, z - 18) < 16) return true;
+    if (Math.hypot(x + 66, z - 34) < 16) return true;
+    if (Math.hypot(x - MINE_GATE.x, z - MINE_GATE.z) < 4) return true;
+    if (Math.hypot(x - DEN_GATE.x, z - DEN_GATE.z) < 4) return true;
     return Object.values(HOUSE_COORDS).some(h => Math.hypot(x - h.x, z - h.z) < 4.5);
   };
 
@@ -4556,6 +4934,97 @@ function buildChibiMesh(bot) {
   return root;
 }
 
+function buildDigRig() {
+  const rig = new THREE.Group();
+  const handle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.045, 1.15, 6),
+    new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: 0.7 })
+  );
+  handle.position.set(0.42, 1.05, 0.48);
+  handle.castShadow = false;
+  rig.add(handle);
+  const head = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.16, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0xced4da, roughness: 0.35, metalness: 0.3 })
+  );
+  head.position.set(0.42, 1.6, 0.48);
+  head.castShadow = false;
+  rig.add(head);
+  rig.visible = false;
+  return rig;
+}
+
+function buildSkillRig(botId) {
+  const spec = JOB_SKILLS[botId] || JOB_SKILLS.nanny;
+  const rig = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: spec.color,
+    roughness: 0.45,
+    emissive: spec.color,
+    emissiveIntensity: 0.12
+  });
+  const tool = new THREE.Group();
+  tool.name = 'tool';
+  const put = (geo, x, y, z, rx) => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    if (rx) mesh.rotation.x = rx;
+    mesh.castShadow = false;
+    tool.add(mesh);
+    return mesh;
+  };
+  if (spec.shape === 'staff') {
+    put(new THREE.CylinderGeometry(0.035, 0.05, 1.35, 6), 0.42, 1.2, 0.5);
+    put(new THREE.OctahedronGeometry(0.16), 0.42, 1.92, 0.5);
+  } else if (spec.shape === 'brush') {
+    put(new THREE.CylinderGeometry(0.03, 0.04, 0.9, 6), 0.4, 1.15, 0.5);
+    put(new THREE.ConeGeometry(0.1, 0.28, 6), 0.4, 1.65, 0.5);
+  } else if (spec.shape === 'board') {
+    put(new THREE.BoxGeometry(0.46, 0.32, 0.06), 0.4, 1.25, 0.55);
+    put(new THREE.BoxGeometry(0.46, 0.08, 0.08), 0.4, 1.46, 0.55);
+  } else if (spec.shape === 'tag') {
+    put(new THREE.BoxGeometry(0.36, 0.28, 0.05), 0.4, 1.2, 0.55);
+    put(new THREE.TorusGeometry(0.06, 0.02, 6, 8), 0.4, 1.38, 0.6);
+  } else if (spec.shape === 'lantern') {
+    put(new THREE.CylinderGeometry(0.025, 0.025, 0.35, 5), 0.38, 1.45, 0.45);
+    put(new THREE.SphereGeometry(0.16, 8, 8), 0.38, 1.15, 0.45);
+  } else if (spec.shape === 'wisp') {
+    put(new THREE.SphereGeometry(0.12, 8, 8), 0.28, 1.2, 0.6);
+    put(new THREE.SphereGeometry(0.08, 6, 6), 0.48, 1.35, 0.7);
+    put(new THREE.SphereGeometry(0.07, 6, 6), 0.18, 1.4, 0.55);
+  } else if (spec.shape === 'scan') {
+    put(new THREE.TorusGeometry(0.16, 0.03, 6, 12), 0.35, 1.25, 0.6);
+    put(new THREE.BoxGeometry(0.06, 0.06, 0.55), 0.35, 1.25, 0.85);
+  } else if (spec.shape === 'wrench') {
+    put(new THREE.BoxGeometry(0.08, 0.7, 0.08), 0.4, 1.15, 0.5);
+    put(new THREE.BoxGeometry(0.28, 0.1, 0.1), 0.4, 1.5, 0.5);
+  } else if (spec.shape === 'scroll') {
+    put(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 8), 0.4, 1.2, 0.5, Math.PI / 2);
+  } else if (spec.shape === 'kick') {
+    put(new THREE.BoxGeometry(0.22, 0.14, 0.42), 0.16, 0.32, 0.5);
+  } else if (spec.shape === 'book') {
+    put(new THREE.BoxGeometry(0.34, 0.08, 0.42), 0.38, 1.15, 0.5);
+    put(new THREE.BoxGeometry(0.3, 0.04, 0.36), 0.38, 1.22, 0.5);
+  } else {
+    put(new THREE.BoxGeometry(0.28, 0.18, 0.1), 0.4, 1.15, 0.55);
+    put(new THREE.SphereGeometry(0.06, 6, 6), 0.4, 1.15, 0.64);
+  }
+  rig.add(tool);
+  const burst = new THREE.Group();
+  burst.name = 'burst';
+  const burstMat = new THREE.MeshBasicMaterial({ color: spec.color });
+  for (let i = 0; i < 3; i += 1) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), burstMat);
+    puff.position.set(0.05 + i * 0.14, 1.05, 0.75);
+    puff.castShadow = false;
+    burst.add(puff);
+  }
+  rig.add(burst);
+  rig.visible = false;
+  rig.userData.skillName = spec.name;
+  return rig;
+}
+
 function buildFishingRig() {
   const rig = new THREE.Group();
   // Wooden fishing rod angled forward over the water
@@ -4674,9 +5143,13 @@ function buildBotHousesAndCharacters() {
     const fishingRig = buildFishingRig();
     const gardenRig = buildGardenRig();
     const carryRig = buildCarryCrateRig();
+    const digRig = buildDigRig();
+    const skillRig = buildSkillRig(bot.id);
     mesh.add(fishingRig);
     mesh.add(gardenRig);
     mesh.add(carryRig);
+    mesh.add(digRig);
+    mesh.add(skillRig);
 
     const homePos = new THREE.Vector3(
       coord.x + Math.sin(coord.rot) * 2.6,
@@ -4707,6 +5180,8 @@ function buildBotHousesAndCharacters() {
       fishingRig,
       gardenRig,
       carryRig,
+      digRig,
+      skillRig,
       carrying: null,
       homePos,
       bedPos,
@@ -4725,6 +5200,10 @@ function buildBotHousesAndCharacters() {
       hpMax: 100,
       healing: false,
       mineSwing: 0,
+      skillT: 0,
+      aimX: null,
+      aimZ: null,
+      digRock: null,
       labelEl,
       bubbleEl: labelEl.querySelector('.speech-bubble'),
       pillEl: labelEl.querySelector('.name-pill'),
@@ -5318,18 +5797,32 @@ function setBotDestination(ent, dest) {
     }
   }
 
+  // Gate then pad center keeps the walk on the bridge. Same yaw is not involved here; these are world points.
+  const annexes = [
+    { zone: PUBLIC_ZONES.mine, gate: MINE_GATE, pad: 13 },
+    { zone: PUBLIC_ZONES.den, gate: DEN_GATE, pad: 13.5 }
+  ];
+  annexes.forEach(leg => {
+    const startOn = Math.hypot(pos.x - leg.zone.x, pos.z - leg.zone.z) < leg.pad;
+    const endOn = Math.hypot(dest.x - leg.zone.x, dest.z - leg.zone.z) < leg.pad + 2;
+    if (startOn === endOn) return;
+    if (startOn) pts.push(new THREE.Vector3(leg.zone.x, 0, leg.zone.z));
+    pts.push(new THREE.Vector3(leg.gate.x, 0, leg.gate.z));
+    if (endOn) pts.push(new THREE.Vector3(leg.zone.x, 0, leg.zone.z));
+  });
+
   pts.push(dest.clone());
   ent.waypoints = pts;
 }
 
 function giveMineDrop(mon) {
-  const free = botEntities.find(e => e.currentZone === 'mine' && !e.carrying && e.hp >= 28);
+  const free = botEntities.find(e => e.currentZone === 'den' && !e.carrying && e.hp >= 28);
   if (!free) return;
-  free.carrying = { ...PRODUCE_CATALOG[mon.boss ? 'gem' : 'ore'] };
+  free.carrying = { ...PRODUCE_CATALOG[mon.boss ? 'gem' : 'fluff'] };
   free.nextDecisionAt = 0;
   free.activityText = `ถือ${free.carrying.label}ไปขายที่ร้าน`;
-  showBotSpeech(free, mon.boss ? 'บอสนุ่มแพ้แล้ว เอาแก้วไปขาย!' : 'ได้หินน่ารัก เอาไปขายกัน', 4);
-  addFeedItem(`${free.bot.name} ได้${free.carrying.label}จากเหมือง`);
+  showBotSpeech(free, mon.boss ? 'บอสพุดดิ้งแพ้แล้ว เอาแก้วไปขาย!' : `ได้${free.carrying.label}จาก${mon.name}`, 4);
+  addFeedItem(`${free.bot.name} ได้${free.carrying.label}จากทุ่งมอน`);
 }
 
 function removeMineMon(mon) {
@@ -5342,32 +5835,62 @@ function removeMineMon(mon) {
 }
 
 function updateMine(dt, elapsed) {
+  mineRocks.forEach(rock => {
+    if (rock.readyIn > 0) {
+      rock.readyIn -= dt;
+      rock.mesh.scale.setScalar(rock.readyIn <= 0 ? 1 : 0.28);
+    }
+    const spark = rock.mesh.getObjectByName('spark');
+    if (spark && rock.readyIn <= 0) spark.rotation.y = elapsed * 1.5 + rock.phase;
+  });
+
   slimeSpawnIn -= dt;
   if (slimeSpawnIn <= 0) {
     slimeSpawnIn = 8;
-    const slimes = mineMonsters.filter(mon => !mon.boss && mon.hp > 0).length;
-    if (slimes < 5) mineMonsters.push(makeCuteMon(false));
+    const missing = MONSTER_KINDS.find(kind => !mineMonsters.some(mon => mon.kind === kind && mon.hp > 0));
+    if (missing) mineMonsters.push(makeCuteMon(missing));
   }
   bossSpawnIn -= dt;
   const bossAlive = mineMonsters.some(mon => mon.boss && mon.hp > 0);
   if (!bossAlive && bossSpawnIn <= 0) {
     bossSpawnIn = 75;
-    mineMonsters.push(makeCuteMon(true));
-    addFeedItem('บอสนุ่มโบว์ชมพูโผล่ที่เหมืองแล้ว');
+    mineMonsters.push(makeCuteMon('boss'));
+    addFeedItem('บอสพุดดิ้งมงกุฎโผล่ที่ทุ่งมอนแล้ว');
   }
 
-  const fighters = botEntities.filter(ent => ent.currentZone === 'mine' && !ent.healing && ent.hp >= 28);
+  const fighters = botEntities.filter(ent => ent.currentZone === 'den' && !ent.healing && ent.hp >= 28);
   mineMonsters.forEach(mon => {
     if (mon.hp <= 0) return;
-    mon.wander += dt * 0.45;
-    const home = PUBLIC_ZONES.mine;
-    const radius = mon.boss ? 1.2 : 2.6;
-    const tx = home.x + Math.cos(mon.wander) * radius;
-    const tz = home.z + Math.sin(mon.wander * 0.85) * radius;
-    mon.mesh.position.x += (tx - mon.mesh.position.x) * Math.min(1, dt * 0.7);
-    mon.mesh.position.z += (tz - mon.mesh.position.z) * Math.min(1, dt * 0.7);
+    mon.wander += dt * (mon.pace || 0.4);
+    const home = PUBLIC_ZONES.den;
+    let tx = mon.homeX + Math.cos(mon.wander) * mon.roam;
+    let tz = mon.homeZ + Math.sin(mon.wander) * mon.roam;
+    mineMonsters.forEach(other => {
+      if (other === mon || other.hp <= 0) return;
+      const dx = mon.mesh.position.x - other.mesh.position.x;
+      const dz = mon.mesh.position.z - other.mesh.position.z;
+      const gapDist = Math.hypot(dx, dz);
+      const gap = (mon.boss || other.boss) ? 3.2 : 2.3;
+      if (gapDist < gap && gapDist > 0.001) {
+        tx += (dx / gapDist) * (gap - gapDist);
+        tz += (dz / gapDist) * (gap - gapDist);
+      }
+    });
+    const ox = tx - home.x;
+    const oz = tz - home.z;
+    const od = Math.hypot(ox, oz);
+    if (od > 10.2) {
+      tx = home.x + (ox / od) * 10.2;
+      tz = home.z + (oz / od) * 10.2;
+    }
+    const px = mon.mesh.position.x;
+    const pz = mon.mesh.position.z;
+    mon.mesh.position.x += (tx - px) * Math.min(1, dt * 0.85);
+    mon.mesh.position.z += (tz - pz) * Math.min(1, dt * 0.85);
     mon.mesh.position.y = Math.sin(elapsed * 3 + mon.wander) * 0.06;
-    mon.bodyMat.emissiveIntensity = Math.max(0, mon.bodyMat.emissiveIntensity - dt * 2.4);
+    mon.stepX = mon.mesh.position.x - px;
+    mon.stepZ = mon.mesh.position.z - pz;
+    if (mon.bodyMat) mon.bodyMat.emissiveIntensity = Math.max(0, mon.bodyMat.emissiveIntensity - dt * 2.4);
     mon.hitCd -= dt;
 
     let nearest = null;
@@ -5379,10 +5902,20 @@ function updateMine(dt, elapsed) {
         nearestDist = dist;
       }
     });
-    const reach = mon.boss ? 3.3 : 2.15;
+    const inReach = nearest && nearestDist < (mon.reach || 2.2) + 0.8;
+    if (inReach) {
+      // Eyes sit on local +z, same yaw as the bots: atan2(dx, dz).
+      mon.mesh.rotation.y = Math.atan2(
+        nearest.mesh.position.x - mon.mesh.position.x,
+        nearest.mesh.position.z - mon.mesh.position.z
+      );
+    } else if ((mon.stepX * mon.stepX) + (mon.stepZ * mon.stepZ) > 0.0004) {
+      mon.mesh.rotation.y = Math.atan2(mon.stepX, mon.stepZ);
+    }
+    const reach = mon.reach || 2.2;
     if (nearest && nearestDist < reach && mon.hitCd <= 0) {
       mon.hitCd = mon.boss ? 1.7 : 1.35;
-      nearest.hp = Math.max(0, nearest.hp - (mon.boss ? 8 : 4));
+      nearest.hp = Math.max(0, nearest.hp - (mon.dmg || 4));
       if (nearest.hp < 28) {
         nearest.healing = true;
         nearest.nextDecisionAt = 0;
@@ -5404,14 +5937,19 @@ function updateMine(dt, elapsed) {
       }
     });
     if (!target) return;
-    const reach = target.boss ? 3.5 : 2.3;
+    const reach = target.boss ? 3.6 : 2.45;
     if (targetDist > reach) return;
     ent.mineSwing += dt;
-    ent.activityText = target.boss ? 'ตีบอสนุ่มกับปาร์ตี้' : 'ตีมอนตัวกลมในเหมือง';
-    if (ent.mineSwing < 1.15) return;
+    const skill = JOB_SKILLS[ent.bot.id] || JOB_SKILLS.nanny;
+    ent.activityText = `ใช้${skill.name}ใส่${target.name}`;
+    const gap = ent.bot.id === 'runny' ? 0.8 : 1.15;
+    if (ent.mineSwing < gap) return;
     ent.mineSwing = 0;
+    ent.skillT = 0.5;
+    ent.aimX = target.mesh.position.x;
+    ent.aimZ = target.mesh.position.z;
     target.hp = Math.max(0, target.hp - (target.boss ? 7 : 10));
-    target.bodyMat.emissiveIntensity = 0.7;
+    if (target.bodyMat) target.bodyMat.emissiveIntensity = 0.7;
   });
 
   for (let i = mineMonsters.length - 1; i >= 0; i -= 1) {
@@ -5419,12 +5957,12 @@ function updateMine(dt, elapsed) {
     const ratio = mon.hp / mon.hpMax;
     mon.fill.style.width = `${Math.max(0, ratio) * 100}%`;
     mon.bar.classList.toggle('low', !mon.boss && ratio < 0.35);
-    _projVec.set(mon.mesh.position.x, mon.mesh.position.y + (mon.boss ? 2.3 : 1.15), mon.mesh.position.z).project(camera);
+    _projVec.set(mon.mesh.position.x, mon.mesh.position.y + (mon.boss ? 3.3 : 1.25), mon.mesh.position.z).project(camera);
     placeFloatingLabel(mon.bar, _projVec, '-100%', 'block');
     if (mon.hp > 0) continue;
     giveMineDrop(mon);
     if (mon.boss) {
-      addFeedItem('บอสนุ่มแพ้แล้ว พักก่อนเกิดใหม่');
+      addFeedItem('บอสพุดดิ้งมงกุฎแพ้แล้ว พักก่อนเกิดใหม่');
       bossSpawnIn = 75;
     }
     removeMineMon(mon);
@@ -5448,34 +5986,62 @@ function sendBotToOnsen(ent) {
   addFeedItem(`${ent.bot.name} ถอยไปแช่ออนเซ็นเติมพลัง`);
 }
 
-function startMineParty(leader) {
-  const zone = PUBLIC_ZONES.mine;
+function startDig(ent) {
+  const ready = mineRocks.filter(rock => rock.readyIn <= 0);
+  const pool = ready.length ? ready : mineRocks;
+  const rock = pool[Math.floor(Math.random() * pool.length)];
+  if (!rock) return;
+  ent.healing = false;
+  ent.state = 'visiting';
+  ent.currentZone = 'mine';
+  ent.faceRot = null;
+  ent.digRock = rock;
+  ent.mineSwing = 0;
+  const gx = MINE_GATE.x - rock.x;
+  const gz = MINE_GATE.z - rock.z;
+  const glen = Math.hypot(gx, gz) || 1;
+  setBotDestination(ent, new THREE.Vector3(
+    rock.x + (gx / glen) * 1.4,
+    0,
+    rock.z + (gz / glen) * 1.4
+  ));
+  ent.activityText = 'เดินไปขุดหิน';
+  ent.nextDecisionAt = 48;
+  showBotSpeech(ent, 'ไปขุดหินหาเหรียญนะ', 3.2);
+  addFeedItem(`${ent.bot.name} ออกไปขุดหินที่เหมือง`);
+}
+
+function startDenParty(leader) {
+  const zone = PUBLIC_ZONES.den;
   const mates = botEntities.filter(ent => (
     ent !== leader &&
     ent.state !== 'sleeping' &&
     ent.hp >= 45 &&
     !ent.carrying &&
     !ent.healing &&
+    ent.currentZone !== 'den' &&
     ent.currentZone !== 'mine'
   ));
   mates.sort(() => Math.random() - 0.5);
   const party = [leader, ...mates.slice(0, 2)];
   party.forEach((ent, index) => {
     const ang = (index / party.length) * Math.PI * 2;
+    const skill = JOB_SKILLS[ent.bot.id] || JOB_SKILLS.nanny;
     ent.healing = false;
     ent.state = 'visiting';
-    ent.currentZone = 'mine';
+    ent.currentZone = 'den';
     ent.faceRot = null;
+    ent.mineSwing = 0;
     setBotDestination(ent, new THREE.Vector3(
-      zone.x + Math.cos(ang) * 2.5,
+      zone.x + Math.cos(ang) * 3.3,
       0,
-      zone.z + Math.sin(ang) * 2.5
+      zone.z + Math.sin(ang) * 3.3
     ));
-    ent.activityText = party.length > 1 ? 'ลุยเหมืองกับปาร์ตี้' : 'ขุดเหมืองคนเดียว';
-    ent.nextDecisionAt = 18 + Math.random() * 8;
+    ent.activityText = `ไปใช้${skill.name}ที่ทุ่งมอน`;
+    ent.nextDecisionAt = 48;
   });
-  showBotSpeech(leader, party.length > 1 ? 'จัดปาร์ตี้ลุยเหมืองกัน!' : 'ไปขุดหินน่ารักคนเดียวนะ', 4);
-  addFeedItem(`${leader.bot.name} ชวนปาร์ตี้ ${party.length} ตัวไปเหมือง`);
+  showBotSpeech(leader, party.length > 1 ? 'จัดปาร์ตี้ไปทุ่งมอนกัน!' : 'ไปลุยทุ่งมอนคนเดียวนะ', 4);
+  addFeedItem(`${leader.bot.name} ชวนปาร์ตี้ ${party.length} ตัวไปทุ่งมอน`);
 }
 
 function pickNextRoutine(ent, hour) {
@@ -5510,7 +6076,7 @@ function pickNextRoutine(ent, hour) {
     ent.faceRot = Math.PI - 0.35;
     setBotDestination(ent, new THREE.Vector3(m.x + (Math.random() - 0.5) * 2.2, 0, m.z + 2.75));
     ent.activityText = `ถือ${ent.carrying.label}ไปขายที่ร้าน`;
-    ent.nextDecisionAt = 16 + Math.random() * 8;
+    ent.nextDecisionAt = 40;
     addFeedItem(`${bot.name} ถือ${ent.carrying.label}ไปขายที่ร้านขายของ`);
     return;
   }
@@ -5538,10 +6104,15 @@ function pickNextRoutine(ent, hour) {
     }
   }
 
-  const minersNow = botEntities.filter(e => e.currentZone === 'mine').length;
+  const diggersNow = botEntities.filter(e => e.currentZone === 'mine').length;
+  const fightersNow = botEntities.filter(e => e.currentZone === 'den').length;
   const nightQuiet = hour >= 23.5 || hour < 6;
-  if (!nightQuiet && minersNow < 3 && ent.hp >= 45 && Math.random() < 0.34) {
-    startMineParty(ent);
+  if (!nightQuiet && diggersNow < 2 && ent.hp >= 45 && Math.random() < 0.46) {
+    startDig(ent);
+    return;
+  }
+  if (!nightQuiet && fightersNow < 3 && ent.hp >= 45 && Math.random() < 0.34) {
+    startDenParty(ent);
     return;
   }
 
@@ -6102,6 +6673,42 @@ function animate() {
       }
     }
 
+    const digging = !moving && !tuckedIn && ent.currentZone === 'mine' && !ent.carrying && !ent.healing;
+    if (ent.digRig) {
+      ent.digRig.visible = digging;
+      if (digging) ent.digRig.rotation.x = Math.sin(elapsed * 8 + ent.walkPhase) * 0.9;
+    }
+    if (digging && ent.digRock) {
+      ent.activityText = 'ขุดหินหาเหรียญ';
+      ent.mesh.rotation.y = Math.atan2(ent.digRock.x - pos.x, ent.digRock.z - pos.z);
+      ent.mineSwing += dt;
+      if (ent.mineSwing >= 1.25) {
+        ent.mineSwing = 0;
+        ent.carrying = { ...PRODUCE_CATALOG.ore };
+        ent.digRock.readyIn = 9;
+        ent.activityText = `ถือ${ent.carrying.label}ไปขายที่ร้าน`;
+        showBotSpeech(ent, 'ขุดได้หินน่ารัก เอาไปขาย!', 4);
+        addFeedItem(`${ent.bot.name} ขุดได้หินน่ารักจากเหมือง`);
+        ent.nextDecisionAt = 0;
+      }
+    }
+
+    const showingSkill = !tuckedIn && ent.currentZone === 'den' && !ent.carrying && !ent.healing;
+    if (ent.skillT > 0) ent.skillT = Math.max(0, ent.skillT - dt);
+    if (ent.skillRig) {
+      ent.skillRig.visible = showingSkill;
+      if (showingSkill && ent.aimX != null && ent.skillT > 0) {
+        ent.mesh.rotation.y = Math.atan2(ent.aimX - pos.x, ent.aimZ - pos.z);
+      }
+      if (showingSkill) {
+        const tool = ent.skillRig.getObjectByName('tool');
+        const burst = ent.skillRig.getObjectByName('burst');
+        const t = ent.skillT > 0 ? 1 - ent.skillT / 0.5 : 0;
+        if (tool) tool.rotation.x = Math.sin(t * Math.PI) * (ent.bot.id === 'runny' ? -1.35 : 1.15);
+        if (burst) burst.scale.setScalar(ent.skillT > 0 ? 0.35 + t * 1.7 : 0.2);
+      }
+    }
+
     // Show produce crate when carrying harvest/fish to sell at the market
     if (ent.carryRig) {
       ent.carryRig.visible = !tuckedIn && !!ent.carrying;
@@ -6119,6 +6726,7 @@ function animate() {
       else if (sold.type === 'fruit') MARKET_STATS.fruits += 1;
       else if (sold.type === 'ore') MARKET_STATS.ores = (MARKET_STATS.ores || 0) + 1;
       else if (sold.type === 'gem') MARKET_STATS.gems = (MARKET_STATS.gems || 0) + 1;
+      else if (sold.type === 'fluff') MARKET_STATS.fluffs = (MARKET_STATS.fluffs || 0) + 1;
       else MARKET_STATS.veggies += 1;
       const saleLine = `${ent.bot.name} ขาย ${sold.label} (+${sold.price} เหรียญ)`;
       MARKET_STATS.recentSales.unshift(saleLine);
