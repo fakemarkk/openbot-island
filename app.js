@@ -66,7 +66,8 @@ const PUBLIC_ZONES = {
   arcade:     { id: 'arcade',     name: '🕹️ ซุ้มตู้เกมอาร์เคด',     desc: 'ซุ้มตู้เกมไฟนีออนสีอุ่น จุดดวลเกมแก้เครียดช่วงพักเบรก',               x: 30,  z: -24, y: 0,    radius: 3.2, activityText: 'ดวลตู้เกมอาร์เคด' },
   lighthouse: { id: 'lighthouse', name: '🗼 ประภาคารสูง & เนินดูดาว', desc: 'ประภาคารสูงบนเนินเหนือเกาะ ไฟหมุนตอนกลางคืน',                     x: 0,   z: -36, y: 4.22, radius: 6.2, activityText: 'ชมวิวจากประภาคารสูง', labelLift: 16 },
   farm:       { id: 'farm',       name: '🥕 สวนผัก & สวนผลไม้',      desc: 'แปลงผักแครอท กะหล่ำปลี ฟักทอง และสวนผลไม้ ให้บอทมาช่วยปลูก รดน้ำ และเก็บเกี่ยว', x: -14, z: 10, y: 0, radius: 3.8, activityText: 'ปลูกและเก็บผักผลไม้', labelLift: 4.2 },
-  market:     { id: 'market',     name: '🏪 ร้านขายของหมู่บ้าน',      desc: 'ร้านรับซื้อผัก ผลไม้ และปลาสดที่บอทปลูกและตกได้เองบนเกาะ',         x: 12,  z: 10,  y: 0,    radius: 2.8, activityText: 'เอาของมาขายที่ร้าน', labelLift: 4.6 }
+  market:     { id: 'market',     name: '🏪 ร้านขายของหมู่บ้าน',      desc: 'ร้านรับซื้อผัก ผลไม้ ปลาสด และของจากเหมืองที่บอทหามาเองบนเกาะ',         x: 12,  z: 10,  y: 0,    radius: 2.8, activityText: 'เอาของมาขายที่ร้าน', labelLift: 4.6 },
+  mine:       { id: 'mine',       name: '⛏️ เหมืองมอนน่ารัก',      desc: 'ปากถ้ำพาสเทล มอนตัวกลมเกิดเรื่อย ๆ มีบอสนุ่มเป็นครั้งคราว บอทตั้งปาร์ตี้ขุดของไปขาย ถ้าพลังเหลือน้อยจะถอยไปแช่ออนเซ็น', x: 6, z: 36, y: 0, radius: 4.4, activityText: 'ลุยเหมืองกับปาร์ตี้', labelLift: 5.2 }
 };
 
 const MARKET_STATS = {
@@ -80,7 +81,9 @@ const MARKET_STATS = {
 const PRODUCE_CATALOG = {
   fish:   { type: 'fish',   label: '🐟 ปลาสด',           color: 0xff922b, price: 35 },
   veggie: { type: 'veggie', label: '🥕 แครอท & ฟักทอง',   color: 0xff7b29, price: 25 },
-  fruit:  { type: 'fruit',  label: '🍎 ผลไม้สดจากสวน',   color: 0xff595e, price: 30 }
+  fruit:  { type: 'fruit',  label: '🍎 ผลไม้สดจากสวน',   color: 0xff595e, price: 30 },
+  ore:    { type: 'ore',    label: '💠 หินน่ารัก',         color: 0x8ec8ff, price: 18 },
+  gem:    { type: 'gem',    label: '🌟 แก้วบอสนุ่ม',       color: 0xffd166, price: 80 }
 };
 
 // Terrain geometry constants for accurate walking height & stair climbing
@@ -153,6 +156,9 @@ const steamPuffs = [];
 const lanternLights = [];
 const pathBulbs = [];
 let pathNight = 0;
+const mineMonsters = [];
+let slimeSpawnIn = 5;
+let bossSpawnIn = 28;
 const windowMats = [];
 const botEntities = [];
 const npcEntities = [];
@@ -394,16 +400,34 @@ async function loadData() {
   renderDiary();
 }
 
+function addBoardCard(meta, text) {
+  const div = document.createElement('div');
+  div.className = 'diary-entry';
+  const metaEl = document.createElement('div');
+  metaEl.className = 'diary-meta';
+  metaEl.textContent = meta;
+  const textEl = document.createElement('div');
+  textEl.textContent = text;
+  div.append(metaEl, textEl);
+  diaryList.appendChild(div);
+}
+
 function renderDiary() {
   diaryList.innerHTML = '';
+  const routines = villageData.routines || [];
+  routines.forEach(item => {
+    addBoardCard(`${item.when} น. · ${item.repeat}`, `${item.who} · ${item.what}`);
+  });
+  if (!routines.length) {
+    addBoardCard('ยังไม่มีรูทีน', 'ยังไม่มีรายการที่กำลังจะมา');
+  }
+  const diaryHead = document.createElement('div');
+  diaryHead.className = 'diary-meta';
+  diaryHead.style.marginTop = '14px';
+  diaryHead.textContent = 'บันทึกบนเกาะ';
+  diaryList.appendChild(diaryHead);
   (villageData.diary || []).forEach(entry => {
-    const div = document.createElement('div');
-    div.className = 'diary-entry';
-    div.innerHTML = `
-      <div class="diary-meta">${entry.mood || '📝'} ${entry.author} · ${entry.date}</div>
-      <div>${entry.text}</div>
-    `;
-    diaryList.appendChild(div);
+    addBoardCard(`${entry.mood || '📝'} ${entry.author} · ${entry.date}`, entry.text);
   });
 }
 
@@ -1549,6 +1573,7 @@ function optimizeEntireScene() {
   botEntities.forEach(e => { if (e.mesh) skipRoots.add(e.mesh); });
   npcEntities.forEach(n => { if (n.mesh) skipRoots.add(n.mesh); });
   islandCritters.forEach(c => { if (c.mesh) skipRoots.add(c.mesh); });
+  mineMonsters.forEach(mon => { if (mon.mesh) skipRoots.add(mon.mesh); });
   clouds.forEach(c => { if (c.group) skipRoots.add(c.group); });
   smokePuffs.forEach(p => { if (p.mesh) skipRoots.add(p.mesh); });
   steamPuffs.forEach(p => { if (p.mesh) skipRoots.add(p.mesh); });
@@ -1758,6 +1783,94 @@ function registerZoneLabel(zone) {
   el.addEventListener('click', () => handleSceneClick({ clickType: 'zone', id: zone.id }));
   labelsLayer.appendChild(el);
   zoneLabelEls.push({ zone, el });
+}
+
+function makeCuteMon(isBoss) {
+  const zone = PUBLIC_ZONES.mine;
+  const group = new THREE.Group();
+  const color = isBoss ? 0xffb7d5 : [0x9ad7ff, 0xc8f7c5, 0xffe08a, 0xffc1d4][mineMonsters.length % 4];
+  const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.42, emissive: 0xfff1f6, emissiveIntensity: 0 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(isBoss ? 1.05 : 0.4, 16, 12), bodyMat);
+  body.scale.y = 0.78;
+  body.position.y = isBoss ? 1.05 : 0.36;
+  body.castShadow = false;
+  group.add(body);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3a2a32 });
+  const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const eyeY = isBoss ? 1.22 : 0.46;
+  const eyeZ = isBoss ? 0.72 : 0.28;
+  const spread = isBoss ? 0.34 : 0.13;
+  [-spread, spread].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(isBoss ? 0.12 : 0.055, 8, 8), eyeMat);
+    eye.position.set(ex, eyeY, eyeZ);
+    group.add(eye);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(isBoss ? 0.04 : 0.02, 6, 6), shineMat);
+    shine.position.set(ex + 0.03, eyeY + 0.03, eyeZ + 0.04);
+    group.add(shine);
+  });
+  const blush = new THREE.Mesh(
+    new THREE.SphereGeometry(isBoss ? 0.1 : 0.04, 6, 6),
+    new THREE.MeshBasicMaterial({ color: 0xff9aa8 })
+  );
+  blush.position.set(spread + 0.08, eyeY - 0.08, eyeZ - 0.05);
+  group.add(blush);
+  if (isBoss) {
+    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshStandardMaterial({ color: 0xff7eb6 }));
+    bow.position.set(0.55, 1.7, 0);
+    group.add(bow);
+  }
+  const ang = Math.random() * Math.PI * 2;
+  const dist = isBoss ? 0.4 : 1.4 + Math.random() * 2.4;
+  group.position.set(zone.x + Math.cos(ang) * dist, 0, zone.z + Math.sin(ang) * dist);
+  scene.add(group);
+  const bar = document.createElement('div');
+  bar.className = isBoss ? 'hp-bar boss float' : 'hp-bar float';
+  const fill = document.createElement('i');
+  bar.appendChild(fill);
+  labelsLayer.appendChild(bar);
+  return {
+    mesh: group,
+    bodyMat,
+    hp: isBoss ? 180 : 28,
+    hpMax: isBoss ? 180 : 28,
+    boss: isBoss,
+    hitCd: 0.6,
+    bar,
+    fill,
+    wander: ang
+  };
+}
+
+function buildMineZone() {
+  const z = PUBLIC_ZONES.mine;
+  const g = new THREE.Group();
+  g.position.set(z.x, z.y, z.z);
+  const rock = new THREE.MeshStandardMaterial({ color: 0xd7c4ee, roughness: 0.82 });
+  const arch = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.3, 2.2), rock);
+  arch.position.set(0, 1.05, -1.3);
+  arch.castShadow = false;
+  g.add(arch);
+  const mouth = new THREE.Mesh(
+    new THREE.BoxGeometry(1.7, 1.35, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0x6d5a86, roughness: 0.9 })
+  );
+  mouth.position.set(0, 0.78, -0.25);
+  g.add(mouth);
+  [[-1.5, 0.35, 0.4], [1.45, 0.28, 0.2], [0.2, 0.22, 1.3]].forEach(([x, y, zed]) => {
+    const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), rock);
+    pebble.position.set(x, y, zed);
+    g.add(pebble);
+  });
+  const crystalMat = new THREE.MeshStandardMaterial({ color: 0x9ad7ff, emissive: 0x9ad7ff, emissiveIntensity: 0.25 });
+  [-0.55, 0.45].forEach(x => {
+    const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 5), crystalMat);
+    crystal.position.set(x, 0.34, 0.85);
+    g.add(crystal);
+  });
+  scene.add(g);
+  clickableMeshes.push(g);
+  registerZoneLabel(z);
+  for (let i = 0; i < 3; i += 1) mineMonsters.push(makeCuteMon(false));
 }
 
 function buildPublicZones() {
@@ -3195,6 +3308,8 @@ function buildPublicZones() {
     clickableMeshes.push(g);
     registerZoneLabel(z);
   }
+
+  buildMineZone();
 }
 
 function buildPathLights() {
@@ -3286,7 +3401,7 @@ function buildDiaryBoard() {
 
   const el = document.createElement('div');
   el.className = 'zone-label';
-  el.textContent = '📖 กระดานไดอารี่';
+  el.textContent = '📋 กระดานรูทีน';
   el.addEventListener('click', () => openDiary());
   labelsLayer.appendChild(el);
   zoneLabelEls.push({ zone: { x: -4.6, y: 2.5, z: 1.2 }, el });
@@ -3592,6 +3707,7 @@ function buildDecorations() {
     if (Math.hypot(x + 30, z + 24) < 5.5) return true;
     if (Math.hypot(x + 14, z - 10) < 6.8) return true; // Keep farm garden clear
     if (Math.hypot(x - 12, z - 10) < 5.8) return true; // Keep farmers market clear
+    if (Math.hypot(x - 6, z - 36) < 6.2) return true; // Keep the cute mine clear
     return Object.values(HOUSE_COORDS).some(h => Math.hypot(x - h.x, z - h.z) < 4.5);
   };
 
@@ -4579,6 +4695,7 @@ function buildBotHousesAndCharacters() {
         <span>${bot.name}</span>
         ${bot.status === 'live' ? '<span class="live-tag">LIVE</span>' : ''}
       </div>
+      <div class="hp-bar"><i></i></div>
     `;
     labelEl.addEventListener('click', () => handleSceneClick({ clickType: 'bot', id: bot.id }));
     labelsLayer.appendChild(labelEl);
@@ -4604,9 +4721,15 @@ function buildBotHousesAndCharacters() {
       nextDecisionAt: 2 + Math.random() * 6,
       speechTimer: 0,
       walkPhase: Math.random() * 10,
+      hp: 100,
+      hpMax: 100,
+      healing: false,
+      mineSwing: 0,
       labelEl,
       bubbleEl: labelEl.querySelector('.speech-bubble'),
-      pillEl: labelEl.querySelector('.name-pill')
+      pillEl: labelEl.querySelector('.name-pill'),
+      hpFill: labelEl.querySelector('.hp-bar i'),
+      hpWrap: labelEl.querySelector('.hp-bar')
     };
 
     botEntities.push(entity);
@@ -5199,12 +5322,177 @@ function setBotDestination(ent, dest) {
   ent.waypoints = pts;
 }
 
+function giveMineDrop(mon) {
+  const free = botEntities.find(e => e.currentZone === 'mine' && !e.carrying && e.hp >= 28);
+  if (!free) return;
+  free.carrying = { ...PRODUCE_CATALOG[mon.boss ? 'gem' : 'ore'] };
+  free.nextDecisionAt = 0;
+  free.activityText = `ถือ${free.carrying.label}ไปขายที่ร้าน`;
+  showBotSpeech(free, mon.boss ? 'บอสนุ่มแพ้แล้ว เอาแก้วไปขาย!' : 'ได้หินน่ารัก เอาไปขายกัน', 4);
+  addFeedItem(`${free.bot.name} ได้${free.carrying.label}จากเหมือง`);
+}
+
+function removeMineMon(mon) {
+  mon.mesh.traverse(obj => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) obj.material.dispose();
+  });
+  scene.remove(mon.mesh);
+  mon.bar.remove();
+}
+
+function updateMine(dt, elapsed) {
+  slimeSpawnIn -= dt;
+  if (slimeSpawnIn <= 0) {
+    slimeSpawnIn = 8;
+    const slimes = mineMonsters.filter(mon => !mon.boss && mon.hp > 0).length;
+    if (slimes < 5) mineMonsters.push(makeCuteMon(false));
+  }
+  bossSpawnIn -= dt;
+  const bossAlive = mineMonsters.some(mon => mon.boss && mon.hp > 0);
+  if (!bossAlive && bossSpawnIn <= 0) {
+    bossSpawnIn = 75;
+    mineMonsters.push(makeCuteMon(true));
+    addFeedItem('บอสนุ่มโบว์ชมพูโผล่ที่เหมืองแล้ว');
+  }
+
+  const fighters = botEntities.filter(ent => ent.currentZone === 'mine' && !ent.healing && ent.hp >= 28);
+  mineMonsters.forEach(mon => {
+    if (mon.hp <= 0) return;
+    mon.wander += dt * 0.45;
+    const home = PUBLIC_ZONES.mine;
+    const radius = mon.boss ? 1.2 : 2.6;
+    const tx = home.x + Math.cos(mon.wander) * radius;
+    const tz = home.z + Math.sin(mon.wander * 0.85) * radius;
+    mon.mesh.position.x += (tx - mon.mesh.position.x) * Math.min(1, dt * 0.7);
+    mon.mesh.position.z += (tz - mon.mesh.position.z) * Math.min(1, dt * 0.7);
+    mon.mesh.position.y = Math.sin(elapsed * 3 + mon.wander) * 0.06;
+    mon.bodyMat.emissiveIntensity = Math.max(0, mon.bodyMat.emissiveIntensity - dt * 2.4);
+    mon.hitCd -= dt;
+
+    let nearest = null;
+    let nearestDist = 99;
+    fighters.forEach(ent => {
+      const dist = Math.hypot(ent.mesh.position.x - mon.mesh.position.x, ent.mesh.position.z - mon.mesh.position.z);
+      if (dist < nearestDist) {
+        nearest = ent;
+        nearestDist = dist;
+      }
+    });
+    const reach = mon.boss ? 3.3 : 2.15;
+    if (nearest && nearestDist < reach && mon.hitCd <= 0) {
+      mon.hitCd = mon.boss ? 1.7 : 1.35;
+      nearest.hp = Math.max(0, nearest.hp - (mon.boss ? 8 : 4));
+      if (nearest.hp < 28) {
+        nearest.healing = true;
+        nearest.nextDecisionAt = 0;
+        showBotSpeech(nearest, 'เหลือน้อยแล้ว ไปแช่ออนเซ็นก่อน', 3.2);
+      }
+    }
+  });
+
+  fighters.forEach(ent => {
+    let target = null;
+    let targetDist = 99;
+    mineMonsters.forEach(mon => {
+      if (mon.hp <= 0) return;
+      const dist = Math.hypot(ent.mesh.position.x - mon.mesh.position.x, ent.mesh.position.z - mon.mesh.position.z);
+      const score = mon.boss ? dist - 1.1 : dist;
+      if (score < targetDist) {
+        target = mon;
+        targetDist = dist;
+      }
+    });
+    if (!target) return;
+    const reach = target.boss ? 3.5 : 2.3;
+    if (targetDist > reach) return;
+    ent.mineSwing += dt;
+    ent.activityText = target.boss ? 'ตีบอสนุ่มกับปาร์ตี้' : 'ตีมอนตัวกลมในเหมือง';
+    if (ent.mineSwing < 1.15) return;
+    ent.mineSwing = 0;
+    target.hp = Math.max(0, target.hp - (target.boss ? 7 : 10));
+    target.bodyMat.emissiveIntensity = 0.7;
+  });
+
+  for (let i = mineMonsters.length - 1; i >= 0; i -= 1) {
+    const mon = mineMonsters[i];
+    const ratio = mon.hp / mon.hpMax;
+    mon.fill.style.width = `${Math.max(0, ratio) * 100}%`;
+    mon.bar.classList.toggle('low', !mon.boss && ratio < 0.35);
+    _projVec.set(mon.mesh.position.x, mon.mesh.position.y + (mon.boss ? 2.3 : 1.15), mon.mesh.position.z).project(camera);
+    placeFloatingLabel(mon.bar, _projVec, '-100%', 'block');
+    if (mon.hp > 0) continue;
+    giveMineDrop(mon);
+    if (mon.boss) {
+      addFeedItem('บอสนุ่มแพ้แล้ว พักก่อนเกิดใหม่');
+      bossSpawnIn = 75;
+    }
+    removeMineMon(mon);
+    mineMonsters.splice(i, 1);
+  }
+}
+
+function sendBotToOnsen(ent) {
+  const zone = PUBLIC_ZONES.onsen;
+  ent.healing = true;
+  ent.state = 'visiting';
+  ent.currentZone = 'onsen';
+  ent.faceRot = null;
+  setBotDestination(ent, new THREE.Vector3(
+    zone.x + (Math.random() - 0.5) * 1.3,
+    0,
+    zone.z + (Math.random() - 0.5) * 1.3
+  ));
+  ent.activityText = 'ถอยไปแช่ออนเซ็นเติมพลัง';
+  ent.nextDecisionAt = 10;
+  addFeedItem(`${ent.bot.name} ถอยไปแช่ออนเซ็นเติมพลัง`);
+}
+
+function startMineParty(leader) {
+  const zone = PUBLIC_ZONES.mine;
+  const mates = botEntities.filter(ent => (
+    ent !== leader &&
+    ent.state !== 'sleeping' &&
+    ent.hp >= 45 &&
+    !ent.carrying &&
+    !ent.healing &&
+    ent.currentZone !== 'mine'
+  ));
+  mates.sort(() => Math.random() - 0.5);
+  const party = [leader, ...mates.slice(0, 2)];
+  party.forEach((ent, index) => {
+    const ang = (index / party.length) * Math.PI * 2;
+    ent.healing = false;
+    ent.state = 'visiting';
+    ent.currentZone = 'mine';
+    ent.faceRot = null;
+    setBotDestination(ent, new THREE.Vector3(
+      zone.x + Math.cos(ang) * 2.5,
+      0,
+      zone.z + Math.sin(ang) * 2.5
+    ));
+    ent.activityText = party.length > 1 ? 'ลุยเหมืองกับปาร์ตี้' : 'ขุดเหมืองคนเดียว';
+    ent.nextDecisionAt = 18 + Math.random() * 8;
+  });
+  showBotSpeech(leader, party.length > 1 ? 'จัดปาร์ตี้ลุยเหมืองกัน!' : 'ไปขุดหินน่ารักคนเดียวนะ', 4);
+  addFeedItem(`${leader.bot.name} ชวนปาร์ตี้ ${party.length} ตัวไปเหมือง`);
+}
+
 function pickNextRoutine(ent, hour) {
   const bot = ent.bot;
   const prevZone = ent.currentZone;
   ent.faceRot = null;
   ent.fishingSpotIdx = null;
   ent.tavernSeatIdx = null;
+
+  if ((ent.healing && ent.hp < ent.hpMax) || ent.hp < 28) {
+    if (ent.currentZone === 'onsen' && ent.healing) {
+      ent.nextDecisionAt = 6;
+      return;
+    }
+    sendBotToOnsen(ent);
+    return;
+  }
 
   // Harvest loot from fishing or gardening -> take it to sell at the Village Market!
   if (!ent.carrying && prevZone === 'fishing' && Math.random() < 0.85) {
@@ -5248,6 +5536,13 @@ function pickNextRoutine(ent, hour) {
       showBotSpeech(ent, 'Zzz... 💤', 5);
       return;
     }
+  }
+
+  const minersNow = botEntities.filter(e => e.currentZone === 'mine').length;
+  const nightQuiet = hour >= 23.5 || hour < 6;
+  if (!nightQuiet && minersNow < 3 && ent.hp >= 45 && Math.random() < 0.34) {
+    startMineParty(ent);
+    return;
   }
 
   let timePool = [];
@@ -5538,6 +5833,7 @@ function selectBot(ent, fly = false) {
       <div class="insp-label">สถานะตอนนี้</div>
       <div><b>${statusText}</b></div>
       <div style="color:#ffd8a8;margin-top:4px;">📍 ${ent.activityText}</div>
+      <div style="color:#a6b1cc;margin-top:4px;">พลัง: <b>${Math.ceil(ent.hp)}/${ent.hpMax}</b></div>
       <div style="color:#a6b1cc;margin-top:4px;">งานเสร็จวันนี้: <b>${b.tasksDoneToday || 0}</b> งาน</div>
     </div>
 
@@ -5723,6 +6019,8 @@ function animate() {
     cinemaScreenMat.emissive.setHSL(hue, 0.62, 0.58);
   }
 
+  updateMine(dt, elapsed);
+
   simTickTimer += dt;
   if (simTickTimer >= 4.5) {
     simTickTimer = 0;
@@ -5819,6 +6117,8 @@ function animate() {
       MARKET_STATS.coins += sold.price;
       if (sold.type === 'fish') MARKET_STATS.fish += 1;
       else if (sold.type === 'fruit') MARKET_STATS.fruits += 1;
+      else if (sold.type === 'ore') MARKET_STATS.ores = (MARKET_STATS.ores || 0) + 1;
+      else if (sold.type === 'gem') MARKET_STATS.gems = (MARKET_STATS.gems || 0) + 1;
       else MARKET_STATS.veggies += 1;
       const saleLine = `${ent.bot.name} ขาย ${sold.label} (+${sold.price} เหรียญ)`;
       MARKET_STATS.recentSales.unshift(saleLine);
@@ -5855,6 +6155,21 @@ function animate() {
     }
 
     if (ent.mesh.userData.vrm) ent.mesh.userData.vrm.update(dt);
+
+    if (ent.healing && !moving && ent.currentZone === 'onsen') {
+      ent.hp = Math.min(ent.hpMax, ent.hp + dt * 22);
+      ent.activityText = `แช่ออนเซ็นเติมพลัง ${Math.ceil(ent.hp)}/${ent.hpMax}`;
+      if (ent.hp >= ent.hpMax) {
+        ent.healing = false;
+        ent.nextDecisionAt = 0;
+        showBotSpeech(ent, 'พลังเต็มแล้ว ไปต่อได้', 3.5);
+      }
+    }
+    if (ent.hpFill) {
+      const ratio = ent.hp / ent.hpMax;
+      ent.hpFill.style.width = `${Math.max(0, ratio) * 100}%`;
+      ent.hpWrap.classList.toggle('low', ratio < 0.28);
+    }
 
     const labelX = ent.indoors ? ent.bedPos.x : pos.x;
     const labelZ = ent.indoors ? ent.bedPos.z : pos.z;

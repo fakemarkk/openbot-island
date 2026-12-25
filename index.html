@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-180.png" />
   <link rel="icon" href="icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <script type="importmap">
     {
       "imports": {
@@ -45,7 +45,7 @@
       <button class="hud-btn" id="btn-time-mode" title="สลับช่วงเวลา">🕒 ตามเวลาจริง</button>
       <button class="hud-btn active" id="btn-labels" title="เปิด/ปิดป้ายชื่อ">🏷️ ป้ายชื่อ</button>
       <button class="hud-btn active" id="btn-perf" title="สลับโหมดภาพลื่น / ภาพละเอียด">⚡ โหมดลื่น</button>
-      <button class="hud-btn" id="btn-diary" title="เปิดกระดานไดอารี่ทีม">📖 ไดอารี่</button>
+      <button class="hud-btn" id="btn-diary" title="เปิดกระดานรูทีนที่กำลังจะมา">📋 รูทีน</button>
       <button class="hud-btn" id="btn-reload" title="โหลดข้อมูลล่าสุดจาก village-data.json">🔄 รีเฟรช</button>
       <span class="wasd-hint">WASD เลื่อนแมพ</span>
     </div>
@@ -80,7 +80,7 @@
     <div class="diary-box">
       <div class="insp-head">
         <div>
-          <div class="insp-title">📖 กระดานไดอารี่หมู่บ้าน</div>
+          <div class="insp-title">📋 กระดานรูทีนที่กำลังมา</div>
           <div class="insp-role" id="diary-updated">อัปเดตล่าสุด</div>
         </div>
         <button class="close-btn" id="btn-close-diary" aria-label="ปิด">✕</button>
@@ -92,6 +92,6 @@
   <div id="toast">คัดลอกคำสั่งแล้ว!</div>
   <p id="install-hint">บน iPhone เปิดใน Safari แล้วเลือก เพิ่มไปยังหน้าจอโฮม จะได้เต็มจอแบบแอป</p>
 
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=11"></script>
 </body>
 </html>

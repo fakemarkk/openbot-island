@@ -531,6 +531,32 @@ html, body {
   line-height: 1.5;
 }
 
+.hp-bar {
+  width: 42px;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(92, 70, 54, 0.28);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hp-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #3dcc8a;
+}
+
+.hp-bar.low i { background: #ff8b7b; }
+.hp-bar.boss { width: 72px; height: 8px; }
+.hp-bar.float {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.hp-bar.boss i { background: #ff9ec8; }
+
 .diary-meta {
   font-size: 11px;
   color: #c56a32;
