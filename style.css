@@ -153,9 +153,9 @@ html, body {
 /* Top HUD */
 #top-bar {
   position: fixed;
-  top: 12px;
-  left: 12px;
-  right: 12px;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
   z-index: 20;
   display: flex;
   flex-wrap: wrap;
@@ -276,11 +276,29 @@ html, body {
 }
 
 /* Bottom Bot Dock */
+#install-hint {
+  display: none;
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 19;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 251, 244, 0.94);
+  color: #5c4636;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
 #bot-dock {
   position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
   align-items: center;
@@ -555,6 +573,9 @@ html, body {
 }
 
 @media (max-width: 720px) {
+  #install-hint {
+    display: block;
+  }
   #activity-feed {
     display: none;
   }

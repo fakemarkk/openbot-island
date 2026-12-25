@@ -151,6 +151,8 @@ const islandCritters = [];
 const smokePuffs = [];
 const steamPuffs = [];
 const lanternLights = [];
+const pathBulbs = [];
+let pathNight = 0;
 const windowMats = [];
 const botEntities = [];
 const npcEntities = [];
@@ -191,6 +193,11 @@ let clock = new THREE.Clock();
 let simTickTimer = 0;
 
 // DOM refs
+const installHint = document.getElementById('install-hint');
+if (installHint && (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches)) {
+  installHint.remove();
+}
+
 const container = document.getElementById('canvas-container');
 const labelsLayer = document.getElementById('labels-layer');
 const feedList = document.getElementById('feed-list');
@@ -467,6 +474,7 @@ function initScene() {
   buildPublicZones();
   buildDiaryBoard();
   buildDecorations();
+  buildPathLights();
   buildBotHousesAndCharacters();
   buildBotDock();
   optimizeEntireScene();
@@ -3189,6 +3197,47 @@ function buildPublicZones() {
   }
 }
 
+function buildPathLights() {
+  const spots = [];
+  for (let i = 0; i <= 14; i += 1) {
+    const t = i / 14;
+    spots.push([
+      -12 + t * 24,
+      3.05 + Math.sin(t * Math.PI) * 0.42,
+      15.2 + Math.sin(t * Math.PI) * 1.15
+    ]);
+  }
+  const wireMat = new THREE.MeshBasicMaterial({ color: 0x4a3428 });
+  const up = new THREE.Vector3(0, 1, 0);
+  const dir = new THREE.Vector3();
+  for (let i = 0; i < spots.length - 1; i += 1) {
+    const a = spots[i];
+    const b = spots[i + 1];
+    dir.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const len = dir.length();
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 4), wireMat);
+    wire.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    wire.quaternion.setFromUnitVectors(up, dir.normalize());
+    wire.castShadow = false;
+    wire.receiveShadow = false;
+    scene.add(wire);
+  }
+  const colors = [0xfff1c1, 0xffc1d4, 0xc8f7d4, 0xffe08a];
+  spots.forEach((p, i) => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: colors[i % colors.length],
+      transparent: true,
+      opacity: 0.2
+    });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), mat);
+    bulb.position.set(p[0], p[1] - 0.14, p[2]);
+    bulb.castShadow = false;
+    bulb.receiveShadow = false;
+    scene.add(bulb);
+    pathBulbs.push({ mat, phase: i * 0.65 });
+  });
+}
+
 function buildDiaryBoard() {
   const g = new THREE.Group();
   g.position.set(-4.6, 0, 1.2);
@@ -5335,6 +5384,7 @@ function updateDayNightLighting(hour, force = false) {
     : (hour >= 16.5 && hour < 19.2) ? SKY_PALETTE.evening
     : SKY_PALETTE.night;
   const nightFactor = p.night;
+  pathNight = nightFactor;
 
   scene.background = p.sky;
   scene.fog.color.copy(p.fog);
@@ -5628,6 +5678,12 @@ function animate() {
   if (foamMesh) {
     const s = 1 + Math.sin(elapsed * 1.6) * 0.012;
     foamMesh.scale.set(s, s, 1);
+  }
+  if (pathBulbs.length) {
+    const glow = 0.16 + pathNight * 0.78;
+    pathBulbs.forEach((bulb) => {
+      bulb.mat.opacity = glow * (0.62 + 0.38 * Math.sin(elapsed * 2.1 + bulb.phase));
+    });
   }
 
   smokePuffs.forEach(p => {
