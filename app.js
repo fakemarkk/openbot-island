@@ -6016,14 +6016,14 @@ function startDenParty(leader) {
   const mates = botEntities.filter(ent => (
     ent !== leader &&
     ent.state !== 'sleeping' &&
+    ent.state !== 'working' &&
     ent.hp >= 45 &&
     !ent.carrying &&
     !ent.healing &&
-    ent.currentZone !== 'den' &&
-    ent.currentZone !== 'mine'
+    ent.currentZone == null
   ));
   mates.sort(() => Math.random() - 0.5);
-  const party = [leader, ...mates.slice(0, 2)];
+  const party = [leader, ...mates.slice(0, Math.random() < 0.4 ? 1 : 0)];
   party.forEach((ent, index) => {
     const ang = (index / party.length) * Math.PI * 2;
     const skill = JOB_SKILLS[ent.bot.id] || JOB_SKILLS.nanny;
@@ -6038,7 +6038,7 @@ function startDenParty(leader) {
       zone.z + Math.sin(ang) * 3.3
     ));
     ent.activityText = `ไปใช้${skill.name}ที่ทุ่งมอน`;
-    ent.nextDecisionAt = 48;
+    ent.nextDecisionAt = 22;
   });
   showBotSpeech(leader, party.length > 1 ? 'จัดปาร์ตี้ไปทุ่งมอนกัน!' : 'ไปลุยทุ่งมอนคนเดียวนะ', 4);
   addFeedItem(`${leader.bot.name} ชวนปาร์ตี้ ${party.length} ตัวไปทุ่งมอน`);
@@ -6107,13 +6107,16 @@ function pickNextRoutine(ent, hour) {
   const diggersNow = botEntities.filter(e => e.currentZone === 'mine').length;
   const fightersNow = botEntities.filter(e => e.currentZone === 'den').length;
   const nightQuiet = hour >= 23.5 || hour < 6;
-  if (!nightQuiet && diggersNow < 2 && ent.hp >= 45 && Math.random() < 0.46) {
-    startDig(ent);
-    return;
-  }
-  if (!nightQuiet && fightersNow < 3 && ent.hp >= 45 && Math.random() < 0.34) {
-    startDenParty(ent);
-    return;
+  if (!nightQuiet && ent.hp >= 45) {
+    const outing = Math.random();
+    if (diggersNow < 2 && outing < 0.1) {
+      startDig(ent);
+      return;
+    }
+    if (fightersNow < 2 && outing >= 0.1 && outing < 0.18) {
+      startDenParty(ent);
+      return;
+    }
   }
 
   let timePool = [];
@@ -6315,8 +6318,9 @@ function panMap(dt) {
   move.addScaledVector(forward, -z * speed);
   move.addScaledVector(right, x * speed);
   const next = controls.target.clone().add(move);
-  next.x = THREE.MathUtils.clamp(next.x, -46, 46);
-  next.z = THREE.MathUtils.clamp(next.z, -46, 62);
+  // Shore is about 46. The quarry sits near x=70 and the monster field near x=-66.
+  next.x = THREE.MathUtils.clamp(next.x, -88, 90);
+  next.z = THREE.MathUtils.clamp(next.z, -48, 68);
   next.y = controls.target.y;
   const applied = next.clone().sub(controls.target);
   controls.target.copy(next);
