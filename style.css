@@ -598,7 +598,31 @@ html, body {
   }
 }
 
+#fun-bar {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  top: 52%;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#fun-bar .hud-btn {
+  min-width: 76px;
+  min-height: 38px;
+}
+
 @media (max-width: 720px) {
+  #fun-bar {
+    top: 58%;
+    gap: 6px;
+  }
+  #fun-bar .hud-btn {
+    min-width: 60px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
   #install-hint {
     display: block;
   }

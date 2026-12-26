@@ -6,6 +6,7 @@ import {
   planPaths, buildLand, buildSea, buildHeadland, buildMountains, buildGroundCover, buildSeaLife,
   bridgeEnds, isInland, nearFeature, onPath, setSky, updateScenery, buildAnnexDecor
 } from './scenery.js?v=4';
+import { initFestive } from './festive.js?v=1';
 
 // Fallback data if opened directly via file:// without local HTTP server
 const FALLBACK_DATA = {
@@ -205,6 +206,8 @@ const handoffLines = new THREE.Group();
 let showLabels = true;
 let perfMode = true;
 let lastLightHour = -1;
+let festive = null;
+let weatherWet = 0;
 let lastClockStr = '';
 let handoffTimer = 0;
 let shadowTimer = 0;
@@ -415,7 +418,7 @@ function initScene() {
   scene.fog = new THREE.FogExp2(0x9be2f8, 0.0024);
 
   camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 520);
-  camera.position.set(0, 66, 90);
+  camera.position.copy(homeCameraPosition());
 
   renderer = new THREE.WebGLRenderer({ antialias: !perfMode, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -480,6 +483,11 @@ function initScene() {
   buildBotDock();
   optimizeEntireScene();
   applyQualityMode();
+  // Added after static baking so decorations, pets and stars stay movable and tappable.
+  festive = initFestive({
+    scene, camera, controls, clickableMeshes, botEntities,
+    getTerrainHeight, showBotSpeech, showToast, addFeedItem, setBotDestination, flyCameraTo
+  });
 
   // Click raycaster
   const raycaster = new THREE.Raycaster();
@@ -6031,12 +6039,15 @@ function updateDayNightLighting(hour, force = false) {
   const nightFactor = p.night;
   pathNight = nightFactor;
 
-  scene.background = p.sky;
-  scene.fog.color.copy(p.fog);
-  setSky(p.sky, p.fog, nightFactor);
+  const overcast = new THREE.Color(0x8495aa).multiplyScalar(nightFactor >= 0.9 ? 0.28 : 1);
+  const sky = p.sky.clone().lerp(overcast, weatherWet * 0.75);
+  const fog = p.fog.clone().lerp(overcast, weatherWet * 0.6);
+  scene.background = sky;
+  scene.fog.color.copy(fog);
+  setSky(sky, fog, nightFactor);
   sunLight.color.copy(p.sun);
-  sunLight.intensity = p.sunInt;
-  ambientLight.intensity = p.ambInt;
+  sunLight.intensity = p.sunInt * (1 - weatherWet * 0.55);
+  ambientLight.intensity = p.ambInt * (1 - weatherWet * 0.2);
   hemiLight.intensity = 0.72 - nightFactor * 0.36;
 
   const sunAngle = ((hour - 6) / 12) * Math.PI;
@@ -6105,6 +6116,12 @@ function panMap(dt) {
   camera.position.add(applied);
 }
 
+// Upright phones see a narrow slice, so the home view starts farther back there.
+function homeCameraPosition() {
+  const far = window.innerWidth / window.innerHeight < 0.8 ? 1.6 : 1;
+  return new THREE.Vector3(0, 66 * far, 4 + 86 * far);
+}
+
 function flyCameraTo(pos, target) {
   cameraAnim = {
     startPos: camera.position.clone(),
@@ -6155,6 +6172,8 @@ function handleSceneClick(data) {
     if (zone) selectZone(zone);
   } else if (data.clickType === 'diary') {
     openDiary();
+  } else if (festive) {
+    festive.click(data);
   }
 }
 
@@ -6561,6 +6580,14 @@ function animate() {
     placeFloatingLabel(ent.labelEl, _projVec, '-100%', 'flex');
   });
 
+  if (festive) {
+    const wet = festive.update(dt, elapsed, hour, pathNight);
+    if (Math.abs(wet - weatherWet) > 0.03 || (wet !== weatherWet && (wet === 0 || wet === 1))) {
+      weatherWet = wet;
+      updateDayNightLighting(hour, true);
+    }
+  }
+
   zoneLabelEls.forEach(({ zone, el }) => {
     _projVec.set(zone.x, (zone.y || 0) + (zone.labelLift || 4.3), zone.z).project(camera);
     placeFloatingLabel(el, _projVec, '-50%', 'block');
@@ -6606,7 +6633,7 @@ function bindUI() {
   window.addEventListener('blur', () => panKeys.clear());
 
   document.getElementById('btn-reset-cam').addEventListener('click', () => {
-    flyCameraTo(new THREE.Vector3(0, 66, 90), new THREE.Vector3(0, 0, 4));
+    flyCameraTo(homeCameraPosition(), new THREE.Vector3(0, 0, 4));
   });
 
   document.getElementById('btn-focus-cam').addEventListener('click', () => {
