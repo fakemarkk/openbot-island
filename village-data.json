@@ -1,5 +1,5 @@
 {
-  "villageName": "OpenBot Island · หมู่บ้านทีมบอท 12 ตัว",
+  "villageName": "OpenBot Island · หมู่บ้านทีมบอท 13 ตัว",
   "updatedAt": "2026-12-27 20:10 (เวลาไทย)",
   "routines": [
     {"when":"26 ธ.ค. 08:00","repeat":"ทุกวัน","who":"คุกกี้","what":"เช็กข่าวรายวัน"},
@@ -399,6 +399,45 @@
       "quickPrompts": [
         "สรุปไมล์สโตนล่าสุดของเกม TRIM & BALANCE",
         "ช่วยวางแผนขั้นต่อไปของตัวต้นแบบเกม"
+      ]
+    },
+    {
+      "id": "maewmong",
+      "name": "แมวมอง",
+      "role": "ส่องเทรนด์คลิป & สินค้า",
+      "group": "specialist",
+      "focus": false,
+      "color": "#5c7cfa",
+      "roofColor": "#3b5bdb",
+      "hairColor": "#343a5e",
+      "skinColor": "#ffe0cc",
+      "accessory": "catears",
+      "status": "idle",
+      "liveTask": "ส่องหาไอเดียที่คนสนใจ",
+      "tasksDoneToday": 1,
+      "badges": [
+        "สายส่อง",
+        "นักล่าเทรนด์"
+      ],
+      "handoffs": [
+        "vivi",
+        "nanny"
+      ],
+      "favoriteSpots": [
+        "lighthouse",
+        "market",
+        "cafe"
+      ],
+      "nightOwl": false,
+      "chatLines": [
+        "ส่องจากบนเกาะ เห็นเทรนด์ชัดเลยนะ",
+        "ไอเดียดีต้องมีหลักฐานแนบ",
+        "จันทร์กับพฤหัส เจอกันพร้อมไอเดียใหม่",
+        "เจอเครื่องมือน่าลอง เดี๋ยวจดไว้ให้"
+      ],
+      "quickPrompts": [
+        "หาไอเดียคลิปที่คนสนใจ พร้อมหลักฐาน",
+        "หาเครื่องมือใหม่ให้ทีมลอง"
       ]
     }
   ]

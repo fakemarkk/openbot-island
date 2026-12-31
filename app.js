@@ -4,13 +4,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {
   planPaths, buildLand, buildSea, buildHeadland, buildMountains, buildGroundCover, buildSeaLife,
-  bridgeEnds, isInland, nearFeature, onPath, setSky, updateScenery, buildAnnexDecor
-} from './scenery.js?v=4';
-import { initFestive } from './festive.js?v=1';
+  bridgeEnds, isInland, nearFeature, onPath, setSky, updateScenery, buildAnnexDecor, SHRINE } from './scenery.js?v=7';
+import { initSeaside } from './seaside.js?v=3';
+import { initFestive } from './festive.js?v=5';
 
 // Fallback data if opened directly via file:// without local HTTP server
 const FALLBACK_DATA = {
-  villageName: 'OpenBot Island · หมู่บ้านทีมบอท 12 ตัว',
+  villageName: 'OpenBot Island · หมู่บ้านทีมบอท 13 ตัว',
   updatedAt: '2026-12-24 20:00 (เวลาไทย)',
   diary: [
     { date: '2026-12-24', author: 'แนนนี่', mood: '✨', text: 'อัปเกรดเกาะเป็นสไตล์ Animal Crossing พาสเทลอบอุ่น ครบ 8 โซนกิจกรรมและบ้าน 12 หลังแล้วค่ะ!' }
@@ -27,7 +27,8 @@ const FALLBACK_DATA = {
     { id: 'cookie', name: 'คุกกี้', role: 'เฝ้าตลาดและสรุปข่าวสาร', group: 'specialist', focus: false, color: '#f8a5c2', roofColor: '#e67e22', hairColor: '#6f4e37', skinColor: '#ffe4d1', accessory: 'scarf', status: 'idle', liveTask: 'สแตนด์บายติดตามข่าวสาร', tasksDoneToday: 1, badges: ['ใจเย็น'], handoffs: ['nanny'], favoriteSpots: ['fishing', 'cafe', 'lighthouse'], nightOwl: false, chatLines: ['ตกปลาต้องใจเย็นครับ'], quickPrompts: ['สรุปข่าวสารสำคัญวันนี้'] },
     { id: 'runny', name: 'รันนี่', role: 'โค้ชวิ่ง & ดูแลความฟิต', group: 'specialist', focus: false, color: '#7ed6df', roofColor: '#22a6b3', hairColor: '#4a3531', skinColor: '#ffdcc2', accessory: 'headband', status: 'idle', liveTask: 'พร้อมจัดตารางซ้อมวิ่ง', tasksDoneToday: 1, badges: ['สายฟิต'], handoffs: ['nanny'], favoriteSpots: ['forest', 'onsen', 'tavern'], nightOwl: false, chatLines: ['วิ่งรอบป่าครบ 5 รอบแล้วค่ะ!'], quickPrompts: ['จัดตารางวิ่งเบา ๆ สัปดาห์นี้'] },
     { id: 'lala', name: 'ลาล่า', role: 'ธุรกิจหนังสือ Amazon KDP', group: 'specialist', focus: false, color: '#fda7df', roofColor: '#f368e0', hairColor: '#795548', skinColor: '#ffe6d5', accessory: 'bow', status: 'idle', liveTask: 'สแตนด์บายงานหนังสือเด็ก', tasksDoneToday: 1, badges: ['สายละมุน'], handoffs: ['kaka', 'nanny'], favoriteSpots: ['cafe', 'onsen', 'forest'], nightOwl: false, chatLines: ['สเก็ตช์ปกหนังสือที่คาเฟ่เพลินมากค่ะ'], quickPrompts: ['เสนอไอเดียสมุดระบายสี KDP 3 ธีม'] },
-    { id: 'gamie', name: 'เกมมี่', role: 'พัฒนาเกมทีละไมล์สโตน', group: 'specialist', focus: false, color: '#a29bfe', roofColor: '#6c5ce7', hairColor: '#2d3436', skinColor: '#ffe3cf', accessory: 'headphones', status: 'idle', liveTask: 'สแตนด์บายโปรเจกต์เกม', tasksDoneToday: 1, badges: ['สายนอนดึก'], handoffs: ['shopee', 'nanny'], favoriteSpots: ['arcade', 'tavern', 'lighthouse'], nightOwl: true, chatLines: ['ใครอยากดวลตู้เกมท้ามาได้เลย!'], quickPrompts: ['สรุปไมล์สโตนล่าสุดของเกม'] }
+    { id: 'gamie', name: 'เกมมี่', role: 'พัฒนาเกมทีละไมล์สโตน', group: 'specialist', focus: false, color: '#a29bfe', roofColor: '#6c5ce7', hairColor: '#2d3436', skinColor: '#ffe3cf', accessory: 'headphones', status: 'idle', liveTask: 'สแตนด์บายโปรเจกต์เกม', tasksDoneToday: 1, badges: ['สายนอนดึก'], handoffs: ['shopee', 'nanny'], favoriteSpots: ['arcade', 'tavern', 'lighthouse'], nightOwl: true, chatLines: ['ใครอยากดวลตู้เกมท้ามาได้เลย!'], quickPrompts: ['สรุปไมล์สโตนล่าสุดของเกม'] },
+    { id: 'maewmong', name: 'แมวมอง', role: 'ส่องเทรนด์คลิป & สินค้า', group: 'specialist', focus: false, color: '#5c7cfa', roofColor: '#3b5bdb', hairColor: '#343a5e', skinColor: '#ffe3cf', accessory: 'catears', status: 'idle', liveTask: 'ส่องหาไอเดียที่คนสนใจ', tasksDoneToday: 1, badges: ['สายส่อง'], handoffs: ['vivi', 'nanny'], favoriteSpots: ['lighthouse', 'market', 'cafe'], nightOwl: false, chatLines: ['ส่องจากบนเกาะ เห็นเทรนด์ชัดเลยนะ'], quickPrompts: ['หาไอเดียคลิปที่คนสนใจ พร้อมหลักฐาน'] }
   ]
 };
 
@@ -43,7 +44,8 @@ const HOUSE_COORDS = {
   cookie: { x: -24,  z: 32,   rot: 0.5 },
   runny:  { x: -32,  z: 2,    rot: 1.35 },
   lala:   { x: 20,   z: -22,  rot: -0.45 },
-  gamie:  { x: 18,   z: -32,  rot: -0.55 }
+  gamie:  { x: 18,   z: -32,  rot: -0.55 },
+  maewmong: { x: 11, z: 39,   rot: -0.3 }
 };
 
 const BOT_LOOK = {
@@ -58,7 +60,8 @@ const BOT_LOOK = {
   cookie: { model: 3, sx: 1.06, sy: 0.66, head: 1.3,  tint: 0.42, house: 2, houseScale: 2.15 },
   runny:  { model: 3, sx: 0.8,  sy: 0.9,  head: 1.08, tint: 0.26, house: 3, houseScale: 1.55 },
   lala:   { model: 1, sx: 0.84, sy: 0.7,  head: 1.26, tint: 0.48, house: 4, houseScale: 1.9 },
-  gamie:  { model: 2, sx: 0.9,  sy: 0.74, head: 1.16, tint: 0.44, house: 5, houseScale: 2.05 }
+  gamie:  { model: 2, sx: 0.9,  sy: 0.74, head: 1.16, tint: 0.44, house: 5, houseScale: 2.05 },
+  maewmong: { model: 1, sx: 0.86, sy: 0.72, head: 1.22, tint: 0.62, house: 1, houseScale: 1.9 }
 };
 
 const PUBLIC_ZONES = {
@@ -118,7 +121,8 @@ const JOB_SKILLS = {
   cookie: { name: 'ม้วนข่าว', color: 0xf8a5c2, shape: 'scroll' },
   runny:  { name: 'ถีบสายฟิต', color: 0x7ed6df, shape: 'kick' },
   lala:   { name: 'สมุดนิทาน', color: 0xfda7df, shape: 'book' },
-  gamie:  { name: 'ปุ่มเกม', color: 0xa29bfe, shape: 'button' }
+  gamie:  { name: 'ปุ่มเกม', color: 0xa29bfe, shape: 'button' },
+  maewmong: { name: 'กล้องส่องเทรนด์', color: 0x5c7cfa, shape: 'spyglass' }
 };
 
 // Terrain geometry constants for accurate walking height & stair climbing
@@ -185,6 +189,7 @@ let scene, camera, renderer, controls;
 let sunLight, hemiLight, ambientLight, plazaWarmLight;
 let lighthouseBeam, cinemaScreenMat, campfireLight, firefliesPoints, starsPoints;
 const sceneryRoots = [];
+let seaside = null;
 const clouds = [];
 const islandCritters = [];
 const smokePuffs = [];
@@ -215,6 +220,8 @@ let demoMode = false;
 const _projVec = new THREE.Vector3();
 const _npcWorldPos = new THREE.Vector3();
 let demoHour = 10.5;
+// ?h=18.3 : ดูเกาะ ณ เวลาที่กำหนด (ใช้ตรวจภาพ)
+const PREVIEW = new URLSearchParams(window.location.search);
 const TIME_MODES = ['realtime', 'morning', 'afternoon', 'evening', 'night'];
 const TIME_LABELS = {
   realtime: '🕒 ตามเวลาจริง',
@@ -436,6 +443,14 @@ function initScene() {
   controls.minDistance = 8;
   controls.maxDistance = 190;
   controls.target.set(0, 0, 4);
+  // ?view=sky : เปิดมาที่มุมต่ำ เห็นเส้นขอบฟ้า
+  if (PREVIEW.get('view') === 'sky') camera.position.set(0, 17, 113);
+  // ?view=shrine : เปิดมาที่ศาลเจ้าเลย
+  if (PREVIEW.get('view') === 'shrine') {
+    const view = shrineView();
+    camera.position.copy(view.pos);
+    controls.target.copy(view.target);
+  }
 
   // Soft, warm Nintendo-like lighting
   ambientLight = new THREE.AmbientLight(0xfff6e9, 0.72);
@@ -450,7 +465,7 @@ function initScene() {
   sunLight.shadow.mapSize.set(perfMode ? 1024 : 2048, perfMode ? 1024 : 2048);
   sunLight.shadow.camera.near = 10;
   sunLight.shadow.camera.far = 140;
-  const d = 64;
+  const d = 86; // wide enough to shade the shrine islet too
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
@@ -559,6 +574,28 @@ function buildClouds() {
   }
 }
 
+// Camera spot facing the shrine through its torii. Upright phones stand farther back.
+function shrineView() {
+  const far = window.innerWidth / window.innerHeight < 0.8 ? 1.7 : 1;
+  const target = new THREE.Vector3(SHRINE.x + 2, 7, SHRINE.z + 3);
+  const az = SHRINE.yaw + Number(PREVIEW.get('a') || 0.36);
+  const dist = Number(PREVIEW.get('d') || 41);
+  const offset = new THREE.Vector3(Math.sin(az) * dist, dist * 0.34, Math.cos(az) * dist);
+  return { pos: target.clone().addScaledVector(offset, far), target };
+}
+
+// Tapping the shrine (or its label) flies the camera there.
+function addShrineSpot(group) {
+  group.userData = { clickType: 'shrine' };
+  clickableMeshes.push(group);
+  const el = document.createElement('div');
+  el.className = 'zone-label';
+  el.textContent = '⛩️ ศาลเจ้ากลางน้ำ';
+  el.addEventListener('click', () => handleSceneClick({ clickType: 'shrine' }));
+  labelsLayer.appendChild(el);
+  zoneLabelEls.push({ zone: { x: SHRINE.x, y: 20.5, z: SHRINE.z }, el });
+}
+
 function buildOcean() {
   sceneryRoots.push(...buildSea(scene));
 }
@@ -570,6 +607,9 @@ function buildIslandTerrain() {
   buildMountains(scene, makeACTree);
   buildAnnexDecor(scene, makeACTree);
   sceneryRoots.push(buildSeaLife(scene, makeACTree));
+  seaside = initSeaside(scene, { windowMats });
+  sceneryRoots.push(seaside.dynamic);
+  addShrineSpot(seaside.shrine);
 
   // Protective wooden cliff-edge fence around lighthouse plateau (leaving opening at south stairs)
   const cliffFenceMat = new THREE.MeshStandardMaterial({ color: 0xfff3e0, roughness: 0.8 });
@@ -4168,6 +4208,19 @@ function addHouseYard(bot, g) {
     const btnB = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshStandardMaterial({ color: 0x00f5d4, emissive: 0x00f5d4, emissiveIntensity: 0.7 }));
     btnB.position.set(1.72, 0.78, 2.26);
     g.add(btnB);
+  } else if (bot.id === 'maewmong') {
+    // Idea board with pinned notes under a big magnifying glass
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.85, 0.1), wood);
+    stand.position.set(1.72, 0.85, 2.15);
+    g.add(stand);
+    [[-0.34, 0.14, 0xffd166], [0.02, 0.18, 0xff8fab], [0.36, 0.1, 0x63e6be], [-0.18, -0.2, 0x74c0fc], [0.22, -0.18, 0xffffff]].forEach(([ox, oy, col]) => {
+      const note = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.04), new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 }));
+      note.position.set(1.72 + ox, 0.85 + oy, 2.22);
+      g.add(note);
+    });
+    const lens = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.05, 8, 18), new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.4, roughness: 0.35 }));
+    lens.position.set(1.72, 1.66, 2.15);
+    g.add(lens);
   } else if (bot.id === 'nanny') {
     // HQ Flagpole with golden finial
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0xfff3e0 }));
@@ -4474,6 +4527,55 @@ function buildUniqueHouse(bot) {
       roofColor: bot.roofColor,
       winPositions: [[0.58, 1.32, 1.22, 0]]
     });
+  } else if (id === 'maewmong') {
+    // Cat-eared lookout tower with a spyglass on the roof deck
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.75, 0.3, 18), stoneBaseMat);
+    base.position.y = 0.15;
+    g.add(base);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.45, 2.3, 18), wall);
+    body.position.y = 1.45;
+    body.castShadow = true;
+    g.add(body);
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.65, 0.22, 18), trim);
+    deck.position.y = 2.7;
+    deck.castShadow = true;
+    g.add(deck);
+    const cabin = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.95, 14), wall);
+    cabin.position.set(-0.2, 3.28, -0.1);
+    g.add(cabin);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.95, 14), roof);
+    cap.position.set(-0.2, 4.22, -0.1);
+    cap.castShadow = true;
+    g.add(cap);
+    [-1, 1].forEach(side => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.72, 4), roof);
+      ear.position.set(-0.2 + side * 0.7, 4.5, 0.05);
+      ear.rotation.z = -side * 0.32;
+      ear.castShadow = true;
+      g.add(ear);
+    });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.45, roughness: 0.35 });
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.62, 6), brass);
+    stem.position.set(1.25, 3.1, 0.75);
+    g.add(stem);
+    // Long tube tilted across the front so it reads as a spyglass from the village.
+    const scope = new THREE.Group();
+    const dark = new THREE.MeshStandardMaterial({ color: 0x343a40, roughness: 0.5 });
+    [[0.13, 0.13, 0.62, -0.28, brass], [0.18, 0.18, 0.62, 0.3, brass], [0.23, 0.23, 0.14, 0.66, dark], [0.08, 0.1, 0.14, -0.65, dark]].forEach(([top, bottom, len, y, mat]) => {
+      const part = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, len, 12), mat);
+      part.position.y = y;
+      part.castShadow = true;
+      scope.add(part);
+    });
+    scope.position.set(1.25, 3.52, 0.8);
+    scope.rotation.z = -1.05;
+    g.add(scope);
+    addHouseDetails(g, {
+      doorZ: 1.43,
+      doorX: 0,
+      roofColor: bot.roofColor,
+      winPositions: [[-1.08, 1.45, 0.86, -0.9], [1.08, 1.45, 0.86, 0.9]]
+    });
   }
 
   if (bot.focus) {
@@ -4504,7 +4606,20 @@ function addCharacterMark(model, bot) {
   const mark = new THREE.Group();
   mark.position.y = 1.62;
   const colorMat = new THREE.MeshToonMaterial({ color: bot.color, gradientMap: getCozyRamp() });
-  if (bot.accessory === 'crown') {
+  if (bot.accessory === 'catears') {
+    // The chibi head tops out near y 2.4, so these sit well above the other marks.
+    const inner = new THREE.MeshToonMaterial({ color: 0xffb3c6, gradientMap: getCozyRamp() });
+    [-1, 1].forEach(side => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.5, 4), colorMat);
+      ear.position.set(side * 0.38, 0.8, 0);
+      ear.rotation.z = -side * 0.35;
+      mark.add(ear);
+      const pink = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 4), inner);
+      pink.position.set(side * 0.38, 0.77, 0.14);
+      pink.rotation.z = -side * 0.35;
+      mark.add(pink);
+    });
+  } else if (bot.accessory === 'crown') {
     const crown = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 5), new THREE.MeshToonMaterial({ color: 0xffd166, gradientMap: getCozyRamp() }));
     crown.position.y = 0.22;
     mark.add(crown);
@@ -4650,7 +4765,14 @@ function buildChibiMesh(bot) {
   });
 
   // Cute distinctive accessories
-  if (bot.accessory === 'crown') {
+  if (bot.accessory === 'catears') {
+    [-1, 1].forEach(side => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 4), hairMat);
+      ear.position.set(side * 0.32, 2.08, 0);
+      ear.rotation.z = -side * 0.35;
+      root.add(ear);
+    });
+  } else if (bot.accessory === 'crown') {
     const crown = new THREE.Mesh(
       new THREE.ConeGeometry(0.24, 0.28, 5),
       new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.4, roughness: 0.3 })
@@ -4786,6 +4908,9 @@ function buildSkillRig(botId) {
     put(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 8), 0.4, 1.2, 0.5, Math.PI / 2);
   } else if (spec.shape === 'kick') {
     put(new THREE.BoxGeometry(0.22, 0.14, 0.42), 0.16, 0.32, 0.5);
+  } else if (spec.shape === 'spyglass') {
+    put(new THREE.CylinderGeometry(0.1, 0.06, 0.55, 8), 0.4, 1.3, 0.62, Math.PI / 2);
+    put(new THREE.TorusGeometry(0.1, 0.02, 6, 12), 0.4, 1.3, 0.9);
   } else if (spec.shape === 'book') {
     put(new THREE.BoxGeometry(0.34, 0.08, 0.42), 0.38, 1.15, 0.5);
     put(new THREE.BoxGeometry(0.3, 0.04, 0.36), 0.38, 1.22, 0.5);
@@ -5533,6 +5658,7 @@ function buildBotDock() {
 function getCurrentHour() {
   const mode = TIME_MODES[timeModeIdx];
   if (demoMode) return demoHour;
+  if (mode === 'realtime' && PREVIEW.has('h')) return (Number(PREVIEW.get('h')) || 0) % 24;
   if (mode === 'morning') return 9.0;
   if (mode === 'afternoon') return 14.5;
   if (mode === 'evening') return 18.0;
@@ -6012,12 +6138,38 @@ function triggerSocialChat() {
 // =========================================================
 // DREAMY PASTEL DAY / NIGHT LIGHTING CYCLE
 // =========================================================
+// Each look, and the Bangkok hours it is held or passed through; hours in between are blended.
+const look = (sky, fog, sun, sunInt, ambInt, night, tint) => ({
+  sky: new THREE.Color(sky), fog: new THREE.Color(fog), sun: new THREE.Color(sun), sunInt, ambInt, night,
+  tint: new THREE.Color(...tint)
+});
 const SKY_PALETTE = {
-  morning:   { sky: new THREE.Color(0xb7ecff), fog: new THREE.Color(0xd4f4ff), sun: new THREE.Color(0xfff3d4), sunInt: 1.2,  ambInt: 0.95, night: 0.0 },
-  afternoon: { sky: new THREE.Color(0x8fd8ff), fog: new THREE.Color(0xc4ecff), sun: new THREE.Color(0xfffaf2), sunInt: 1.28, ambInt: 1.0,  night: 0.0 },
-  evening:   { sky: new THREE.Color(0xf4a27e), fog: new THREE.Color(0xf6b596), sun: new THREE.Color(0xffb76b), sunInt: 1.25, ambInt: 0.62, night: 0.45 },
-  night:     { sky: new THREE.Color(0x1b2848), fog: new THREE.Color(0x213259), sun: new THREE.Color(0x9ec5ff), sunInt: 0.62, ambInt: 0.52, night: 1.0 }
+  dawn:      look(0xf2bcc4, 0xfbd5c2, 0xffc48c, 1.1,  0.74, 0.25, [1.14, 0.9, 0.86]),
+  morning:   look(0xb7ecff, 0xd4f4ff, 0xfff3d4, 1.2,  0.95, 0.0,  [1, 1, 1]),
+  afternoon: look(0x8fd8ff, 0xc4ecff, 0xfffaf2, 1.28, 1.0,  0.0,  [1, 1, 1]),
+  golden:    look(0xbcd3ee, 0xfbd9ae, 0xffd391, 1.3,  0.82, 0.12, [1.16, 0.95, 0.82]),
+  evening:   look(0xf4a27e, 0xf6b596, 0xffb76b, 1.25, 0.62, 0.45, [1.3, 0.82, 0.66]),
+  dusk:      look(0x6f5f98, 0xa9789a, 0xd39ac4, 0.85, 0.55, 0.75, [0.66, 0.52, 0.72]),
+  night:     look(0x1b2848, 0x213259, 0x9ec5ff, 0.62, 0.52, 1.0,  [0.2, 0.3, 0.55])
 };
+const SKY_TIMELINE = [
+  [0, 'night'], [5.0, 'night'], [6.2, 'dawn'], [7.5, 'morning'], [9.5, 'morning'], [11.5, 'afternoon'],
+  [15.5, 'afternoon'], [17.0, 'golden'], [18.0, 'evening'], [18.8, 'dusk'], [19.8, 'night'], [24, 'night']
+];
+const skyNow = look(0, 0, 0, 0, 0, 0, [1, 1, 1]);
+
+function skyAt(hour) {
+  let i = 0;
+  while (i < SKY_TIMELINE.length - 2 && hour >= SKY_TIMELINE[i + 1][0]) i += 1;
+  const [h0, k0] = SKY_TIMELINE[i];
+  const [h1, k1] = SKY_TIMELINE[i + 1];
+  const t = Math.max(0, Math.min(1, (hour - h0) / (h1 - h0)));
+  const a = SKY_PALETTE[k0];
+  const b = SKY_PALETTE[k1];
+  ['sky', 'fog', 'sun', 'tint'].forEach(k => skyNow[k].copy(a[k]).lerp(b[k], t));
+  ['sunInt', 'ambInt', 'night'].forEach(k => { skyNow[k] = a[k] + (b[k] - a[k]) * t; });
+  return skyNow;
+}
 
 function updateDayNightLighting(hour, force = false) {
   const hh = Math.floor(hour) % 24;
@@ -6032,19 +6184,16 @@ function updateDayNightLighting(hour, force = false) {
   if (!force && Math.abs(hour - lastLightHour) < 0.015) return;
   lastLightHour = hour;
 
-  const p = (hour >= 6 && hour < 10.5) ? SKY_PALETTE.morning
-    : (hour >= 10.5 && hour < 16.5) ? SKY_PALETTE.afternoon
-    : (hour >= 16.5 && hour < 19.2) ? SKY_PALETTE.evening
-    : SKY_PALETTE.night;
+  const p = skyAt(hour);
   const nightFactor = p.night;
   pathNight = nightFactor;
 
-  const overcast = new THREE.Color(0x8495aa).multiplyScalar(nightFactor >= 0.9 ? 0.28 : 1);
+  const overcast = new THREE.Color(0x8495aa).multiplyScalar(1 - 0.72 * Math.max(0, Math.min(1, (nightFactor - 0.45) / 0.55)));
   const sky = p.sky.clone().lerp(overcast, weatherWet * 0.75);
   const fog = p.fog.clone().lerp(overcast, weatherWet * 0.6);
   scene.background = sky;
   scene.fog.color.copy(fog);
-  setSky(sky, fog, nightFactor);
+  setSky(sky, fog, p.tint);
   sunLight.color.copy(p.sun);
   sunLight.intensity = p.sunInt * (1 - weatherWet * 0.55);
   ambientLight.intensity = p.ambInt * (1 - weatherWet * 0.2);
@@ -6161,7 +6310,10 @@ function drawHandoffArcs(ent) {
 }
 
 function handleSceneClick(data) {
-  if (data.clickType === 'bot') {
+  if (data.clickType === 'shrine') {
+    const view = shrineView();
+    flyCameraTo(view.pos, view.target);
+  } else if (data.clickType === 'bot') {
     const ent = botEntities.find(e => e.bot.id === data.id);
     if (ent) selectBot(ent, true);
   } else if (data.clickType === 'npc') {
@@ -6610,6 +6762,7 @@ function animate() {
   }
 
   controls.update();
+  if (seaside) seaside.update(elapsed, camera, hour, pathNight, weatherWet);
   renderer.render(scene, camera);
   } catch (err) {
     window.__villageError = String(err && err.stack ? err.stack : err);

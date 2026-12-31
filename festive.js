@@ -1,6 +1,6 @@
 // New Year decorations, weather, hidden stars, pets and evening get-togethers.
 import * as THREE from 'three';
-import { COAST } from './scenery.js?v=4';
+import { COAST } from './scenery.js?v=7';
 
 const TREE = { x: 0, z: 3, r: 2.9, scale: 1.45 };
 const STAR_KEY = 'island-stars-v1';
@@ -213,6 +213,9 @@ function buildSkyLanterns(scene) {
     return l;
   });
   const dummy = new THREE.Object3D();
+  // a lantern drifting right past the lens reads as a big orange block, so shrink the near ones
+  let eye = null;
+  inst.onBeforeRender = (renderer, world, camera) => { eye = camera.position; };
   scene.add(inst);
   return (dt, elapsed, night) => {
     inst.visible = night > 0.2;
@@ -221,6 +224,7 @@ function buildSkyLanterns(scene) {
       l.y += l.speed * dt;
       if (l.y > 28) spawn(l, 0.8);
       dummy.position.set(l.x + Math.sin(elapsed * 0.4 + l.phase) * 1.2, l.y, l.z + Math.cos(elapsed * 0.3 + l.phase) * 0.8);
+      dummy.scale.setScalar(eye ? THREE.MathUtils.smoothstep(dummy.position.distanceTo(eye), 18, 34) : 1);
       dummy.updateMatrix();
       inst.setMatrixAt(i, dummy.matrix);
     });

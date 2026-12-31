@@ -22,6 +22,8 @@ const ISLETS = [
 export const MOUNTAIN = { x: -28, z: -41, r: 8.5 };
 export const HILL = { x: 31, z: -37, r: 6.4 };
 export const POND = { x: -22.4, z: -33.2, r: 2.7 };
+// Shrine islet in the open sea beyond the meadow island (built in seaside.js)
+export const SHRINE = { x: -69, z: -2, r: 11.6, yaw: 0.6, scale: 1.45 };
 
 function rng(seed) {
   let s = seed % 2147483647;
@@ -168,7 +170,7 @@ export function planPaths(houses, mineGate, denGate) {
     P([-22, -4.5], [-29, -21], 3.2), P([-22, -4.5], front('kiki'), -4.5),
     P([18, -5], [29, -21], 2.5), P([29, -21], front('lala'), -1.5), P(front('lala'), front('gamie'), 1.6),
     P([18, -5], front('neon'), -2), P([30, 15], front('mimi'), 2), P([30, 15], front('vivi'), 1),
-    P([0, -18.4], front('nanny'), 0.6)
+    P([0, -18.4], front('nanny'), 0.6), P([0, 42], front('maewmong'), -1.4)
   ];
 }
 
@@ -439,6 +441,24 @@ let skyMesh;
 let seaMat;
 let fallsMat;
 
+let distData;
+
+// Distance from (x, z) to the nearest shore, 0 on land, capped at 30.
+export function waterDistance(x, z) {
+  if (!distData) return 0;
+  const { data, size, span, reach } = distData;
+  const i = Math.max(0, Math.min(size - 1, Math.floor(((x + span / 2) / span) * size)));
+  const j = Math.max(0, Math.min(size - 1, Math.floor(((z + span / 2) / span) * size)));
+  return (data[j * size + i] / 255) * reach;
+}
+
+export function setSeaGlow(dx, dz, color, strength) {
+  if (!seaMat) return;
+  seaMat.uniforms.uLightDir.value.set(dx, dz);
+  seaMat.uniforms.uGlow.value.copy(color);
+  seaMat.uniforms.uGlowK.value = strength;
+}
+
 function distanceTexture() {
   const size = 256;
   const span = 300;
@@ -459,10 +479,11 @@ function distanceTexture() {
         if (x < b.minX - reach || x > b.minX + b.w + reach || z < b.minZ - reach || z > b.minZ + b.d + reach) return;
         d = inPoly(line, x, z) ? 0 : Math.min(d, edgeDist(line, x, z));
       });
-      ISLETS.forEach(s => { d = Math.min(d, Math.max(0, Math.hypot(x - s.x, z - s.z) - s.r - 0.6)); });
+      [...ISLETS, SHRINE].forEach(s => { d = Math.min(d, Math.max(0, Math.hypot(x - s.x, z - s.z) - s.r - 0.6)); });
       data[j * size + i] = Math.round((d / reach) * 255);
     }
   }
+  distData = { data, size, span, reach };
   const tex = new THREE.DataTexture(data, size, size, THREE.RedFormat);
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
@@ -481,7 +502,11 @@ export function buildSea(scene) {
       uShallow: { value: new THREE.Color('#8df3df') },
       uMid: { value: new THREE.Color('#2cc4d4') },
       uDeep: { value: new THREE.Color('#1672ad') },
-      uTint: { value: new THREE.Color(1, 1, 1) }
+      uTint: { value: new THREE.Color(1, 1, 1) },
+      uLightDir: { value: new THREE.Vector2(0, -1) },
+      uGlow: { value: new THREE.Color(1, 1, 1) },
+      uGlowK: { value: 0 },
+      uSkyTone: { value: new THREE.Color('#d4f4ff') }
     }]),
     vertexShader: `
       uniform float uTime;
@@ -498,7 +523,9 @@ export function buildSea(scene) {
     fragmentShader: `
       uniform float uTime;
       uniform sampler2D uDist;
-      uniform vec3 uShallow, uMid, uDeep, uTint;
+      uniform vec3 uShallow, uMid, uDeep, uTint, uGlow, uSkyTone;
+      uniform vec2 uLightDir;
+      uniform float uGlowK;
       varying vec2 vXZ;
       #include <fog_pars_fragment>
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -528,7 +555,19 @@ export function buildSea(scene) {
         float spark = smoothstep(0.86, 0.95, noise(vXZ * 1.7 + uTime * 0.7)) * smoothstep(0.5, 0.8, noise(vXZ * 0.9 - uTime * 0.4));
         col += spark * 0.5 * (1.0 - smoothstep(9.0, 24.0, d));
         float alpha = mix(0.62, 0.97, smoothstep(0.0, 5.0, d));
-        gl_FragColor = vec4(col * uTint, max(alpha, foam));
+        // sky colour mirrored on the far water
+        vec3 toEye = normalize(cameraPosition - vec3(vXZ.x, -1.3, vXZ.y));
+        float fres = pow(1.0 - clamp(toEye.y, 0.0, 1.0), 4.0);
+        vec3 lit = mix(col * uTint, uSkyTone, fres * 0.42 * (1.0 - foam));
+        // glittering lane of sun or moon light
+        vec2 rel = vXZ - cameraPosition.xz;
+        float along = dot(rel, uLightDir);
+        float side = dot(rel, vec2(-uLightDir.y, uLightDir.x));
+        float width = 3.0 + max(along, 0.0) * 0.1;
+        float lane = exp(-side * side / (width * width)) * smoothstep(20.0, 80.0, along);
+        float glint = smoothstep(0.52, 0.86, noise(vec2(side * 0.5, along * 1.3) + vec2(uTime * 0.35, -uTime * 1.1)));
+        lit += uGlow * lane * (0.12 + glint * 0.8) * uGlowK * (1.0 - foam * 0.6);
+        gl_FragColor = vec4(lit, max(alpha, foam));
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`
@@ -563,13 +602,13 @@ export function buildSea(scene) {
   return [sea, skyMesh];
 }
 
-export function setSky(sky, fog, night) {
+export function setSky(sky, fog, tint) {
   if (!skyMesh) return;
   const top = sky.clone().multiply(new THREE.Color(0.62, 0.8, 1.0));
   skyMesh.material.uniforms.uTop.value.copy(top);
   skyMesh.material.uniforms.uHorizon.value.copy(fog);
-  const tint = night >= 0.9 ? new THREE.Color(0.2, 0.3, 0.55) : night > 0.2 ? new THREE.Color(1.3, 0.82, 0.66) : new THREE.Color(1, 1, 1);
   seaMat.uniforms.uTint.value.copy(tint);
+  seaMat.uniforms.uSkyTone.value.copy(fog);
   if (fallsMat) fallsMat.uniforms.uTint.value.copy(tint).lerp(new THREE.Color(1, 1, 1), 0.35);
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "OpenBot Island",
   "short_name": "Island",
-  "description": "หมู่บ้านทีมบอท 12 ตัว",
+  "description": "หมู่บ้านทีมบอท 13 ตัว",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
